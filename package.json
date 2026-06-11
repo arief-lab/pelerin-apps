@@ -1,0 +1,61 @@
+{
+  "name": "pèlerin-apps",
+  "private": true,
+  "workspaces": {
+    "packages": [
+      "apps/*",
+      "packages/*"
+    ],
+    "catalog": {
+      "dotenv": "^17.2.2",
+      "zod": "^4.1.13",
+      "typescript": "^6",
+      "lucide-react": "^0.546.0",
+      "next": "^16.2.0",
+      "next-themes": "^0.4.6",
+      "sonner": "^2.0.5",
+      "@orpc/server": "^1.13.14",
+      "@orpc/client": "^1.13.14",
+      "@orpc/openapi": "^1.13.14",
+      "@orpc/zod": "^1.13.14",
+      "@orpc/tanstack-query": "^1.13.14",
+      "@tanstack/react-query": "^5.90.12",
+      "better-auth": "1.6.11",
+      "@tanstack/react-form": "^1.28.0",
+      "@types/react-dom": "^19.2.3",
+      "tailwindcss": "^4.1.18",
+      "@better-auth/expo": "1.6.11",
+      "drizzle-orm": "^0.45.1"
+    }
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "check-types": "turbo check-types",
+    "dev:native": "turbo -F native dev",
+    "dev:web": "turbo -F web dev",
+    "db:push": "turbo -F @pèlerin-apps/db db:push",
+    "db:studio": "turbo -F @pèlerin-apps/db db:studio",
+    "db:generate": "turbo -F @pèlerin-apps/db db:generate",
+    "db:migrate": "turbo -F @pèlerin-apps/db db:migrate",
+    "check": "ultracite check",
+    "fix": "ultracite fix",
+    "prepare": "husky"
+  },
+  "dependencies": {
+    "@pèlerin-apps/env": "workspace:*",
+    "dotenv": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.4.16",
+    "@pèlerin-apps/config": "workspace:*",
+    "@types/node": "^22.13.14",
+    "husky": "latest",
+    "turbo": "^2.9.16",
+    "typescript": "catalog:",
+    "ultracite": "7.8.3"
+  },
+  "packageManager": "bun@1.3.14"
+}

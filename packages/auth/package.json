@@ -1,0 +1,25 @@
+{
+  "name": "@pèlerin-apps/auth",
+  "type": "module",
+  "exports": {
+    ".": {
+      "default": "./src/index.ts"
+    },
+    "./*": {
+      "default": "./src/*.ts"
+    }
+  },
+  "scripts": {},
+  "dependencies": {
+    "@better-auth/expo": "catalog:",
+    "@pèlerin-apps/db": "workspace:*",
+    "@pèlerin-apps/env": "workspace:*",
+    "better-auth": "catalog:",
+    "dotenv": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@pèlerin-apps/config": "workspace:*",
+    "typescript": "catalog:"
+  }
+}

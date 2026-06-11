@@ -1,0 +1,31 @@
+{
+  "name": "@pèlerin-apps/api",
+  "type": "module",
+  "exports": {
+    ".": {
+      "default": "./src/index.ts"
+    },
+    "./*": {
+      "default": "./src/*.ts"
+    }
+  },
+  "scripts": {},
+  "dependencies": {
+    "@orpc/client": "catalog:",
+    "@orpc/openapi": "catalog:",
+    "@orpc/server": "catalog:",
+    "@orpc/zod": "catalog:",
+    "@pèlerin-apps/auth": "workspace:*",
+    "@pèlerin-apps/db": "workspace:*",
+    "@pèlerin-apps/env": "workspace:*",
+    "@types/pg": "^8.16.0",
+    "dotenv": "catalog:",
+    "drizzle-orm": "catalog:",
+    "next": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@pèlerin-apps/config": "workspace:*",
+    "typescript": "catalog:"
+  }
+}

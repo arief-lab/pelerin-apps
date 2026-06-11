@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "base-lyra",
+  "rsc": true,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "src/styles/globals.css",
+    "baseColor": "neutral",
+    "cssVariables": true,
+    "prefix": ""
+  },
+  "iconLibrary": "lucide",
+  "aliases": {
+    "components": "@pèlerin-apps/ui/components",
+    "utils": "@pèlerin-apps/ui/lib/utils",
+    "hooks": "@pèlerin-apps/ui/hooks",
+    "lib": "@pèlerin-apps/ui/lib",
+    "ui": "@pèlerin-apps/ui/components"
+  },
+  "menuColor": "default",
+  "menuAccent": "subtle",
+  "registries": {}
+}
