@@ -1,5 +1,5 @@
-import { db, storefrontConfig } from "@pèlerin-apps/db";
-import { eq } from "drizzle-orm";
+import { db, delivery, inventoryItem, order, storefrontConfig } from "@pèlerin-apps/db";
+import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 
 import { customerProcedure, publicProcedure } from "../index";
@@ -91,10 +91,10 @@ export const storefrontRouter = {
 
       if (existing) {
         const updateData: {
-          brandName?: string;
           brandColor?: string;
-          logoUrl?: string | null;
+          brandName?: string;
           isActive?: boolean;
+          logoUrl?: string | null;
         } = {};
         if (input.brandName !== undefined) {
           updateData.brandName = input.brandName;
@@ -121,9 +121,9 @@ export const storefrontRouter = {
         });
 
         return {
-          isActive: updated?.isActive,
-          brandName: updated?.brandName,
           brandColor: updated?.brandColor,
+          brandName: updated?.brandName,
+          isActive: updated?.isActive,
           logoUrl: updated?.logoUrl,
         };
       }
@@ -140,10 +140,90 @@ export const storefrontRouter = {
       });
 
       return {
-        isActive: input.isActive ?? true,
-        brandName: input.brandName ?? context.customer.name,
         brandColor: input.brandColor ?? "#000000",
+        brandName: input.brandName ?? context.customer.name,
+        isActive: input.isActive ?? true,
         logoUrl: input.logoUrl || null,
+      };
+    }),
+
+  placeOrder: publicProcedure
+    .input(
+      z.object({
+        deliveryAddress: z.string().min(1, "Delivery address is required"),
+        items: z
+          .array(
+            z.object({
+              inventoryItemId: z.string().min(1),
+              quantity: z.number().int().min(1),
+            }),
+          )
+          .min(1, "Cart is empty"),
+        notes: z.string().optional(),
+      }),
+    )
+    .handler(async ({ context, input }) => {
+      const customer = context.subdomainCustomer;
+      if (!customer) {
+        return { status: "no_store" as const };
+      }
+
+      // Validate all items exist, are available, and belong to this customer
+      const itemIds = input.items.map((i) => i.inventoryItemId);
+      const foundItems = await db.query.inventoryItem.findMany({
+        where: (item, { inArray, and, eq }) =>
+          and(
+            inArray(item.id, itemIds),
+            eq(item.customerId, customer.id),
+          ),
+      });
+
+      if (foundItems.length !== itemIds.length) {
+        return { status: "invalid_items" as const };
+      }
+
+      // Check all items are available
+      const unavailableItem = foundItems.find((i) => !i.available);
+      if (unavailableItem) {
+        return { status: "item_unavailable" as const, itemName: unavailableItem.name };
+      }
+
+      // Build line items with resolved names and prices
+      const itemMap = new Map(foundItems.map((i) => [i.id, i]));
+      const lineItems = input.items.map((cartItem) => {
+        const item = itemMap.get(cartItem.inventoryItemId)!;
+        return {
+          inventoryItemId: item.id,
+          name: item.name,
+          priceCents: item.price,
+          quantity: cartItem.quantity,
+        };
+      });
+
+      const orderId = crypto.randomUUID();
+      const deliveryId = crypto.randomUUID();
+
+      await db.transaction(async (tx) => {
+        await tx.insert(order).values({
+          id: orderId,
+          customerId: customer.id,
+          pickupAddress: "Store",
+          deliveryAddress: input.deliveryAddress,
+          notes: input.notes ?? null,
+          status: "pending",
+          lineItems,
+        });
+
+        await tx.insert(delivery).values({
+          id: deliveryId,
+          orderId,
+          status: "pending",
+        });
+      });
+
+      return {
+        orderId,
+        status: "placed" as const,
       };
     }),
 };
