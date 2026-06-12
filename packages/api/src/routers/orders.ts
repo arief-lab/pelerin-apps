@@ -1,5 +1,182 @@
-import { customerProcedure } from "../index";
+import { db, delivery, order } from "@pèlerin-apps/db";
+import { eq } from "drizzle-orm";
+import { z } from "zod";
+
+import { customerProcedure, publicProcedure } from "../index";
 
 export const orderRouter = {
-  list: customerProcedure.handler(async () => []),
+  list: customerProcedure.handler(async ({ context }) => {
+    const rows = await db.query.order.findMany({
+      where: (order, { eq }) => eq(order.customerId, context.customer.id),
+      orderBy: (order, { desc }) => desc(order.createdAt),
+    });
+
+    return rows;
+  }),
+
+  create: customerProcedure
+    .input(
+      z.object({
+        pickupAddress: z.string().min(1, "Pickup address is required"),
+        deliveryAddress: z.string().min(1, "Delivery address is required"),
+        notes: z.string().optional(),
+        lineItems: z
+          .array(
+            z.object({
+              inventoryItemId: z.string().min(1),
+              name: z.string().min(1),
+              quantity: z.number().int().min(1),
+              priceCents: z.number().int().min(0),
+            })
+          )
+          .optional(),
+      })
+    )
+    .handler(async ({ context, input }) => {
+      const orderId = crypto.randomUUID();
+      const deliveryId = crypto.randomUUID();
+
+      await db.transaction(async (tx) => {
+        await tx.insert(order).values({
+          id: orderId,
+          customerId: context.customer.id,
+          status: "pending",
+          pickupAddress: input.pickupAddress,
+          deliveryAddress: input.deliveryAddress,
+          notes: input.notes ?? null,
+          lineItems: input.lineItems ?? null,
+        });
+
+        await tx.insert(delivery).values({
+          id: deliveryId,
+          orderId,
+          status: "pending",
+        });
+      });
+
+      const created = await db.query.order.findFirst({
+        where: (order, { eq }) => eq(order.id, orderId),
+        with: {
+          customer: true,
+        },
+      });
+
+      // The record was just inserted in the transaction above
+      return created!;
+    }),
+
+  getById: customerProcedure
+    .input(z.object({ id: z.string().min(1) }))
+    .handler(async ({ context, input }) => {
+      const row = await db.query.order.findFirst({
+        where: (order, { eq, and }) =>
+          and(
+            eq(order.id, input.id),
+            eq(order.customerId, context.customer.id)
+          ),
+        with: {
+          customer: true,
+        },
+      });
+
+      if (!row) {
+        return null;
+      }
+
+      const deliveryRow = await db.query.delivery.findFirst({
+        where: (delivery, { eq }) => eq(delivery.orderId, input.id),
+        with: {
+          driver: true,
+        },
+      });
+
+      return { order: row, delivery: deliveryRow ?? null };
+    }),
+
+  assignDriver: customerProcedure
+    .input(
+      z.object({
+        orderId: z.string().min(1),
+        driverId: z.string().min(1),
+      })
+    )
+    .handler(async ({ context, input }) => {
+      // Verify order belongs to this customer
+      const existingOrder = await db.query.order.findFirst({
+        where: (order, { eq, and }) =>
+          and(
+            eq(order.id, input.orderId),
+            eq(order.customerId, context.customer.id)
+          ),
+      });
+
+      if (!existingOrder) {
+        return { status: "order_not_found" as const };
+      }
+
+      // Verify driver belongs to this customer
+      const driver = await db.query.user.findFirst({
+        where: (user, { eq, and }) =>
+          and(
+            eq(user.id, input.driverId),
+            eq(user.customerId, context.customer.id),
+            eq(user.role, "driver")
+          ),
+      });
+
+      if (!driver) {
+        return { status: "driver_not_found" as const };
+      }
+
+      // Find the linked delivery record
+      const deliveryRow = await db.query.delivery.findFirst({
+        where: (delivery, { eq }) => eq(delivery.orderId, input.orderId),
+      });
+
+      if (!deliveryRow) {
+        return { status: "no_delivery" as const };
+      }
+
+      // Update delivery with driver and set status to assigned
+      await db
+        .update(delivery)
+        .set({
+          driverId: input.driverId,
+          status: "assigned",
+        })
+        .where(eq(delivery.id, deliveryRow.id));
+
+      const updated = await db.query.delivery.findFirst({
+        where: (delivery, { eq }) => eq(delivery.id, deliveryRow.id),
+        with: {
+          driver: true,
+        },
+      });
+
+      return {
+        status: "assigned" as const,
+        delivery: updated!,
+      };
+    }),
+
+  track: publicProcedure
+    .input(z.object({ orderId: z.string().min(1) }))
+    .handler(async ({ input }) => {
+      const row = await db.query.order.findFirst({
+        where: (order, { eq }) => eq(order.id, input.orderId),
+        with: {
+          customer: true,
+        },
+      });
+
+      if (!row) {
+        return null;
+      }
+
+      const deliveryRow = await db.query.delivery.findFirst({
+        where: (delivery, { eq }) => eq(delivery.orderId, input.orderId),
+      });
+
+      return { order: row, delivery: deliveryRow ?? null };
+    }),
 };
