@@ -11,14 +11,16 @@
     "prefix": ""
   },
   "iconLibrary": "lucide",
+  "menuColor": "default",
+  "menuAccent": "subtle",
   "aliases": {
     "components": "@pèlerin-apps/ui/components",
     "utils": "@pèlerin-apps/ui/lib/utils",
-    "hooks": "@pèlerin-apps/ui/hooks",
+    "ui": "@pèlerin-apps/ui/components",
     "lib": "@pèlerin-apps/ui/lib",
-    "ui": "@pèlerin-apps/ui/components"
+    "hooks": "@pèlerin-apps/ui/hooks"
   },
-  "menuColor": "default",
-  "menuAccent": "subtle",
-  "registries": {}
+  "registries": {
+    "@mapcn": "https://mapcn.dev/r/{name}.json"
+  }
 }

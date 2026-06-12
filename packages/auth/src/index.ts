@@ -1,4 +1,3 @@
-import { expo } from "@better-auth/expo";
 import { createDb } from "@pèlerin-apps/db";
 import * as schema from "@pèlerin-apps/db/schema/auth";
 import { env } from "@pèlerin-apps/env/server";
@@ -13,15 +12,20 @@ export function createAuth() {
     database: drizzleAdapter(db, {
       provider: "pg",
 
-      schema: schema,
+      schema,
     }),
-    trustedOrigins: [env.CORS_ORIGIN, "pèlerin-apps://", "exp://", "http://localhost:8081"],
+    trustedOrigins: [
+      env.CORS_ORIGIN,
+      "pèlerin-apps://",
+      "exp://",
+      "http://localhost:8081",
+    ],
     emailAndPassword: {
       enabled: true,
     },
     secret: env.BETTER_AUTH_SECRET,
     baseURL: env.BETTER_AUTH_URL,
-    plugins: [nextCookies(), expo()],
+    plugins: [nextCookies()],
   });
 }
 

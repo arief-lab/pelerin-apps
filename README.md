@@ -6,8 +6,6 @@ This project was created with [Better-T-Stack](https://github.com/AmanVarshney01
 
 - **TypeScript** - For type safety and improved developer experience
 - **Next.js** - Full-stack React framework
-- **React Native** - Build mobile apps using React
-- **Expo** - Tools for React Native development
 - **TailwindCSS** - Utility-first CSS for rapid UI development
 - **Shared UI package** - shadcn/ui primitives live in `packages/ui`
 - **oRPC** - End-to-end type-safe APIs with OpenAPI integration
@@ -31,7 +29,7 @@ bun install
 This project uses PostgreSQL with Drizzle ORM.
 
 1. Make sure you have a PostgreSQL database set up.
-2. Update your `apps/web/.env` file with your PostgreSQL connection details.
+2. Update your `apps/customer/.env` file with your PostgreSQL connection details.
 
 3. Apply the schema to your database:
 
@@ -45,8 +43,8 @@ Then, run the development server:
 bun run dev
 ```
 
-Open [http://localhost:3001](http://localhost:3001) in your browser to see the fullstack application.
-Use the Expo Go app to run the mobile application.
+Open [http://localhost:3001](http://localhost:3001) in your browser to see the customer application.
+Use the Driver PWA at [http://localhost:3003](http://localhost:3003) for the mobile experience.
 
 ## UI Customization
 
@@ -54,7 +52,7 @@ React web apps in this stack share shadcn/ui primitives through `packages/ui`.
 
 - Change design tokens and global styles in `packages/ui/src/styles/globals.css`
 - Update shared primitives in `packages/ui/src/components/*`
-- Adjust shadcn aliases or style config in `packages/ui/components.json` and `apps/web/components.json`
+- Adjust shadcn aliases or style config in `packages/ui/components.json`
 
 ### Add more shared components
 
@@ -72,7 +70,7 @@ import { Button } from "@pèlerin-apps/ui/components/button";
 
 ### Add app-specific blocks
 
-If you want to add app-specific blocks instead of shared primitives, run the shadcn CLI from `apps/web`.
+If you want to add app-specific blocks instead of shared primitives, run the shadcn CLI from `apps/customer`.
 
 ## Git Hooks and Formatting
 
@@ -83,8 +81,8 @@ If you want to add app-specific blocks instead of shared primitives, run the sha
 ```
 pèlerin-apps/
 ├── apps/
-│   └── web/         # Fullstack application (Next.js)
-│   ├── native/      # Mobile application (React Native, Expo)
+├── customer/    # Customer dashboard + Storefront (Next.js)
+
 ├── packages/
 │   ├── ui/          # Shared shadcn/ui components and styles
 │   ├── api/         # API layer / business logic
@@ -96,11 +94,10 @@ pèlerin-apps/
 
 - `bun run dev`: Start all applications in development mode
 - `bun run build`: Build all applications
-- `bun run dev:web`: Start only the web application
+- `bun run dev:customer`: Start only the customer application
 - `bun run check-types`: Check TypeScript types across all apps
-- `bun run dev:native`: Start the React Native/Expo development server
 - `bun run db:push`: Push schema changes to database
 - `bun run db:generate`: Generate database client/types
 - `bun run db:migrate`: Run database migrations
 - `bun run db:studio`: Open database studio UI
-- `cd apps/web && bun run generate-pwa-assets`: Generate PWA assets
+- `cd apps/customer && bun run generate-pwa-assets`: Generate PWA assets

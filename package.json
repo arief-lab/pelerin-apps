@@ -24,7 +24,6 @@
       "@tanstack/react-form": "^1.28.0",
       "@types/react-dom": "^19.2.3",
       "tailwindcss": "^4.1.18",
-      "@better-auth/expo": "1.6.11",
       "drizzle-orm": "^0.45.1"
     }
   },
@@ -33,8 +32,9 @@
     "dev": "turbo dev",
     "build": "turbo build",
     "check-types": "turbo check-types",
-    "dev:native": "turbo -F native dev",
-    "dev:web": "turbo -F web dev",
+    "dev:customer": "turbo -F customer dev",
+    "dev:platform": "turbo -F platform dev",
+    "dev:mobile": "turbo -F mobile dev",
     "db:push": "turbo -F @pèlerin-apps/db db:push",
     "db:studio": "turbo -F @pèlerin-apps/db db:studio",
     "db:generate": "turbo -F @pèlerin-apps/db db:generate",
@@ -46,6 +46,7 @@
   "dependencies": {
     "@pèlerin-apps/env": "workspace:*",
     "dotenv": "catalog:",
+    "nuqs": "^2.8.9",
     "zod": "catalog:"
   },
   "devDependencies": {
