@@ -7,8 +7,8 @@ import { cn } from "@pèlerin-apps/ui/lib/utils";
 import { Loader2, Locate, Maximize, Minus, Plus, X } from "lucide-react";
 import {
   createContext,
-  forwardRef,
   type ReactNode,
+  type RefObject,
   useCallback,
   useContext,
   useEffect,
@@ -92,10 +92,10 @@ function useResolvedTheme(themeProp?: "light" | "dark"): Theme {
   return themeProp ?? detectedTheme;
 }
 
-type MapContextValue = {
-  map: MapLibreGL.Map | null;
+interface MapContextValue {
   isLoaded: boolean;
-};
+  map: MapLibreGL.Map | null;
+}
 
 const MapContext = createContext<MapContextValue | null>(null);
 
@@ -108,16 +108,16 @@ function useMap() {
 }
 
 /** Map viewport state */
-type MapViewport = {
-  /** Center coordinates [longitude, latitude] */
-  center: [number, number];
-  /** Zoom level */
-  zoom: number;
+interface MapViewport {
   /** Bearing (rotation) in degrees */
   bearing: number;
+  /** Center coordinates [longitude, latitude] */
+  center: [number, number];
   /** Pitch (tilt) in degrees */
   pitch: number;
-};
+  /** Zoom level */
+  zoom: number;
+}
 
 type MapStyleOption = string | MapLibreGL.StyleSpecification;
 
@@ -176,20 +176,18 @@ function getViewport(map: MapLibreGL.Map): MapViewport {
   };
 }
 
-const Map = forwardRef<MapRef, MapProps>(function Map(
-  {
-    children,
-    className,
-    theme: themeProp,
-    styles,
-    projection,
-    viewport,
-    onViewportChange,
-    loading = false,
-    ...props
-  },
-  ref
-) {
+const Map = function Map({
+  children,
+  className,
+  theme: themeProp,
+  styles,
+  projection,
+  viewport,
+  onViewportChange,
+  loading = false,
+  ref,
+  ...props
+}: MapProps & { ref?: RefObject<MapRef | null> }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [mapInstance, setMapInstance] = useState<MapLibreGL.Map | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
@@ -281,7 +279,15 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
       setMapInstance(null);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [
+    viewport,
+    props,
+    projection,
+    resolvedTheme,
+    mapStyles.light,
+    mapStyles.dark,
+    clearStyleTimeout,
+  ]);
 
   // Sync controlled viewport to map
   useEffect(() => {
@@ -355,12 +361,12 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
       </div>
     </MapContext.Provider>
   );
-});
-
-type MarkerContextValue = {
-  marker: MapLibreGL.Marker;
-  map: MapLibreGL.Map | null;
 };
+
+interface MarkerContextValue {
+  map: MapLibreGL.Map | null;
+  marker: MapLibreGL.Marker;
+}
 
 const MarkerContext = createContext<MarkerContextValue | null>(null);
 
@@ -466,7 +472,7 @@ function MapMarker({
     return markerInstance;
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [draggable, longitude, latitude, markerOptions]);
 
   useEffect(() => {
     if (!map) {
@@ -480,7 +486,7 @@ function MapMarker({
     };
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [map]);
+  }, [map, marker.remove, marker.addTo]);
 
   if (
     marker.getLngLat().lng !== longitude ||
@@ -518,12 +524,12 @@ function MapMarker({
   );
 }
 
-type MarkerContentProps = {
+interface MarkerContentProps {
   /** Custom marker content. Defaults to a blue dot if not provided */
   children?: ReactNode;
   /** Additional CSS classes for the marker container */
   className?: string;
-};
+}
 
 function MarkerContent({ children, className }: MarkerContentProps) {
   const { marker } = useMarkerContext();
@@ -585,7 +591,7 @@ function MarkerPopup({
 
     return popupInstance;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [container, popupOptions]);
 
   useEffect(() => {
     if (!map) {
@@ -599,7 +605,7 @@ function MarkerPopup({
       marker.setPopup(null);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [map]);
+  }, [map, popup.setDOMContent, popup, container, marker.setPopup]);
 
   if (popup.isOpen()) {
     const prev = prevPopupOptions.current;
@@ -657,7 +663,7 @@ function MarkerTooltip({
 
     return tooltipInstance;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [popupOptions]);
 
   useEffect(() => {
     if (!map) {
@@ -680,7 +686,15 @@ function MarkerTooltip({
       tooltip.remove();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [map]);
+  }, [
+    map,
+    container,
+    tooltip.remove,
+    tooltip.setDOMContent,
+    marker.getLngLat,
+    marker.getElement,
+    tooltip.setLngLat,
+  ]);
 
   if (tooltip.isOpen()) {
     const prev = prevTooltipOptions.current;
@@ -709,14 +723,14 @@ function MarkerTooltip({
   );
 }
 
-type MarkerLabelProps = {
+interface MarkerLabelProps {
   /** Label text content */
   children: ReactNode;
   /** Additional CSS classes for the label */
   className?: string;
   /** Position of the label relative to the marker (default: "top") */
   position?: "top" | "bottom";
-};
+}
 
 function MarkerLabel({
   children,
@@ -742,22 +756,22 @@ function MarkerLabel({
   );
 }
 
-type MapControlsProps = {
-  /** Position of the controls on the map (default: "bottom-right") */
-  position?: "top-left" | "top-right" | "bottom-left" | "bottom-right";
-  /** Show zoom in/out buttons (default: true) */
-  showZoom?: boolean;
-  /** Show compass button to reset bearing (default: false) */
-  showCompass?: boolean;
-  /** Show locate button to find user's location (default: false) */
-  showLocate?: boolean;
-  /** Show fullscreen toggle button (default: false) */
-  showFullscreen?: boolean;
+interface MapControlsProps {
   /** Additional CSS classes for the controls container */
   className?: string;
   /** Callback with user coordinates when located */
   onLocate?: (coords: { longitude: number; latitude: number }) => void;
-};
+  /** Position of the controls on the map (default: "bottom-right") */
+  position?: "top-left" | "top-right" | "bottom-left" | "bottom-right";
+  /** Show compass button to reset bearing (default: false) */
+  showCompass?: boolean;
+  /** Show fullscreen toggle button (default: false) */
+  showFullscreen?: boolean;
+  /** Show locate button to find user's location (default: false) */
+  showLocate?: boolean;
+  /** Show zoom in/out buttons (default: true) */
+  showZoom?: boolean;
+}
 
 const positionClasses = {
   "top-left": "top-2 left-2",
@@ -999,7 +1013,7 @@ function MapPopup({
 
     return popupInstance;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [latitude, popupOptions, longitude]);
 
   useEffect(() => {
     if (!map) {
@@ -1020,7 +1034,16 @@ function MapPopup({
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [map]);
+  }, [
+    map,
+    popup.remove,
+    popup.setDOMContent,
+    container,
+    popup.addTo,
+    popup.on,
+    popup.isOpen,
+    popup.off,
+  ]);
 
   if (popup.isOpen()) {
     const prev = popupOptionsRef.current;
@@ -1060,28 +1083,28 @@ function MapPopup({
   );
 }
 
-type MapRouteProps = {
-  /** Optional unique identifier for the route layer */
-  id?: string;
-  /** Array of [longitude, latitude] coordinate pairs defining the route */
-  coordinates: [number, number][];
+interface MapRouteProps {
   /** Line color as CSS color value (default: "#4285F4") */
   color?: string;
-  /** Line width in pixels (default: 3) */
-  width?: number;
-  /** Line opacity from 0 to 1 (default: 0.8) */
-  opacity?: number;
+  /** Array of [longitude, latitude] coordinate pairs defining the route */
+  coordinates: [number, number][];
   /** Dash pattern [dash length, gap length] for dashed lines */
   dashArray?: [number, number];
+  /** Optional unique identifier for the route layer */
+  id?: string;
+  /** Whether the route is interactive - shows pointer cursor on hover (default: true) */
+  interactive?: boolean;
   /** Callback when the route line is clicked */
   onClick?: () => void;
   /** Callback when mouse enters the route line */
   onMouseEnter?: () => void;
   /** Callback when mouse leaves the route line */
   onMouseLeave?: () => void;
-  /** Whether the route is interactive - shows pointer cursor on hover (default: true) */
-  interactive?: boolean;
-};
+  /** Line opacity from 0 to 1 (default: 0.8) */
+  opacity?: number;
+  /** Line width in pixels (default: 3) */
+  width?: number;
+}
 
 function MapRoute({
   id: propId,
@@ -1142,7 +1165,7 @@ function MapRoute({
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isLoaded, map]);
+  }, [isLoaded, map, color, opacity, dashArray, width, layerId, sourceId]);
 
   // When coordinates change, update the source data
   useEffect(() => {
@@ -1161,7 +1184,7 @@ function MapRoute({
   }, [isLoaded, map, coordinates, sourceId]);
 
   useEffect(() => {
-    if (!(isLoaded && map && map.getLayer(layerId))) {
+    if (!(isLoaded && map?.getLayer(layerId))) {
       return;
     }
 
@@ -1214,37 +1237,35 @@ function MapRoute({
 }
 
 /** A single arc to render inside <MapArc data={...}>. */
-type MapArcDatum = {
-  /** Unique identifier for this arc. Required for hover state tracking and event payloads. */
-  id: string | number;
+interface MapArcDatum {
   /** Start coordinate as [longitude, latitude]. */
   from: [number, number];
+  /** Unique identifier for this arc. Required for hover state tracking and event payloads. */
+  id: string | number;
   /** End coordinate as [longitude, latitude]. */
   to: [number, number];
-};
+}
 
 /** Event payload passed to MapArc interaction callbacks. */
-type MapArcEvent<T extends MapArcDatum = MapArcDatum> = {
+interface MapArcEvent<T extends MapArcDatum = MapArcDatum> {
   /** The arc datum that was hovered or clicked. */
   arc: T;
-  /** Longitude of the cursor at the time of the event. */
-  longitude: number;
   /** Latitude of the cursor at the time of the event. */
   latitude: number;
+  /** Longitude of the cursor at the time of the event. */
+  longitude: number;
   /** The underlying MapLibre mouse event for advanced use cases. */
   originalEvent: MapLibreGL.MapMouseEvent;
-};
+}
 
 type MapArcLinePaint = NonNullable<MapLibreGL.LineLayerSpecification["paint"]>;
 type MapArcLineLayout = NonNullable<
   MapLibreGL.LineLayerSpecification["layout"]
 >;
 
-type MapArcProps<T extends MapArcDatum = MapArcDatum> = {
-  /** Array of arcs to render. Each arc must have a unique `id`. */
-  data: T[];
-  /** Optional unique identifier prefix for the arc source/layers. Auto-generated if not provided. */
-  id?: string;
+interface MapArcProps<T extends MapArcDatum = MapArcDatum> {
+  /** Optional MapLibre layer id to insert the arc layers before (z-order control). */
+  beforeId?: string;
   /**
    * How far each arc bows away from a straight line. `0` renders straight
    * lines; higher values bend further. Negative values bend to the opposite
@@ -1253,23 +1274,20 @@ type MapArcProps<T extends MapArcDatum = MapArcDatum> = {
    * cross the antimeridian via the shorter great-circle direction. (default: 0.2)
    */
   curvature?: number;
-  /** Number of samples used to render each curve. Higher = smoother. (default: 64) */
-  samples?: number;
-  /**
-   * MapLibre paint properties for the arc layer. Merged on top of sensible
-   * defaults (`line-color: #4285F4`, `line-width: 2`, `line-opacity: 0.85`).
-   * Any value can be a MapLibre expression for per-feature styling, every
-   * field on each arc datum (besides `from`/`to`) is exposed via `["get", ...]`.
-   */
-  paint?: MapArcLinePaint;
-  /** MapLibre layout properties for the arc layer. Defaults to rounded joins/caps. */
-  layout?: MapArcLineLayout;
+  /** Array of arcs to render. Each arc must have a unique `id`. */
+  data: T[];
   /**
    * Paint properties applied to the arc currently under the cursor. Each key
    * is merged into `paint` as a `case` expression keyed on per-feature hover
    * state, so only the hovered arc changes appearance.
    */
   hoverPaint?: MapArcLinePaint;
+  /** Optional unique identifier prefix for the arc source/layers. Auto-generated if not provided. */
+  id?: string;
+  /** Whether arcs respond to mouse events (default: true). */
+  interactive?: boolean;
+  /** MapLibre layout properties for the arc layer. Defaults to rounded joins/caps. */
+  layout?: MapArcLineLayout;
   /** Callback when an arc is clicked. */
   onClick?: (e: MapArcEvent<T>) => void;
   /**
@@ -1278,11 +1296,16 @@ type MapArcProps<T extends MapArcDatum = MapArcDatum> = {
    * last hovered arc.
    */
   onHover?: (e: MapArcEvent<T> | null) => void;
-  /** Whether arcs respond to mouse events (default: true). */
-  interactive?: boolean;
-  /** Optional MapLibre layer id to insert the arc layers before (z-order control). */
-  beforeId?: string;
-};
+  /**
+   * MapLibre paint properties for the arc layer. Merged on top of sensible
+   * defaults (`line-color: #4285F4`, `line-width: 2`, `line-opacity: 0.85`).
+   * Any value can be a MapLibre expression for per-feature styling, every
+   * field on each arc datum (besides `from`/`to`) is exposed via `["get", ...]`.
+   */
+  paint?: MapArcLinePaint;
+  /** Number of samples used to render each curve. Higher = smoother. (default: 64) */
+  samples?: number;
+}
 
 const DEFAULT_ARC_CURVATURE = 0.2;
 const DEFAULT_ARC_SAMPLES = 64;
@@ -1479,7 +1502,18 @@ function MapArc<T extends MapArcDatum = MapArcDatum>({
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isLoaded, map]);
+  }, [
+    isLoaded,
+    map,
+    beforeId,
+    geoJSON,
+    hitLayerId,
+    hitWidth,
+    layerId,
+    sourceId,
+    mergedPaint,
+    mergedLayout,
+  ]);
 
   // Sync features when data / curvature / samples change.
   useEffect(() => {
@@ -1494,7 +1528,7 @@ function MapArc<T extends MapArcDatum = MapArcDatum>({
 
   // Sync paint/layout when they change.
   useEffect(() => {
-    if (!(isLoaded && map && map.getLayer(layerId))) {
+    if (!(isLoaded && map?.getLayer(layerId))) {
       return;
     }
     for (const [key, value] of Object.entries(mergedPaint)) {
@@ -1603,33 +1637,33 @@ function MapArc<T extends MapArcDatum = MapArcDatum>({
   return null;
 }
 
-type MapClusterLayerProps<
+interface MapClusterLayerProps<
   P extends GeoJSON.GeoJsonProperties = GeoJSON.GeoJsonProperties,
-> = {
-  /** GeoJSON FeatureCollection data or URL to fetch GeoJSON from */
-  data: string | GeoJSON.FeatureCollection<GeoJSON.Point, P>;
+> {
+  /** Colors for cluster circles: [small, medium, large] based on point count (default: ["#22c55e", "#eab308", "#ef4444"]) */
+  clusterColors?: [string, string, string];
   /** Maximum zoom level to cluster points on (default: 14) */
   clusterMaxZoom?: number;
   /** Radius of each cluster when clustering points in pixels (default: 50) */
   clusterRadius?: number;
-  /** Colors for cluster circles: [small, medium, large] based on point count (default: ["#22c55e", "#eab308", "#ef4444"]) */
-  clusterColors?: [string, string, string];
   /** Point count thresholds for color/size steps: [medium, large] (default: [100, 750]) */
   clusterThresholds?: [number, number];
-  /** Color for unclustered individual points (default: "#3b82f6") */
-  pointColor?: string;
-  /** Callback when an unclustered point is clicked */
-  onPointClick?: (
-    feature: GeoJSON.Feature<GeoJSON.Point, P>,
-    coordinates: [number, number]
-  ) => void;
+  /** GeoJSON FeatureCollection data or URL to fetch GeoJSON from */
+  data: string | GeoJSON.FeatureCollection<GeoJSON.Point, P>;
   /** Callback when a cluster is clicked. If not provided, zooms into the cluster */
   onClusterClick?: (
     clusterId: number,
     coordinates: [number, number],
     pointCount: number
   ) => void;
-};
+  /** Callback when an unclustered point is clicked */
+  onPointClick?: (
+    feature: GeoJSON.Feature<GeoJSON.Point, P>,
+    coordinates: [number, number]
+  ) => void;
+  /** Color for unclustered individual points (default: "#3b82f6") */
+  pointColor?: string;
+}
 
 function MapClusterLayer<
   P extends GeoJSON.GeoJsonProperties = GeoJSON.GeoJsonProperties,
@@ -1751,7 +1785,20 @@ function MapClusterLayer<
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isLoaded, map, sourceId]);
+  }, [
+    isLoaded,
+    map,
+    sourceId,
+    clusterColors[2],
+    unclusteredLayerId,
+    pointColor,
+    clusterLayerId,
+    data,
+    clusterRadius,
+    clusterThresholds[1],
+    clusterMaxZoom,
+    clusterCountLayerId,
+  ]);
 
   // Update source data when data prop changes (only for non-URL data)
   useEffect(() => {
@@ -1833,7 +1880,7 @@ function MapClusterLayer<
         return;
       }
 
-      const feature = features[0];
+      const feature = features[0]!;
       const clusterId = feature.properties?.cluster_id as number;
       const pointCount = feature.properties?.point_count as number;
       const coordinates = (feature.geometry as GeoJSON.Point).coordinates as [
@@ -1864,7 +1911,7 @@ function MapClusterLayer<
         return;
       }
 
-      const feature = e.features[0];
+      const feature = e.features[0]!;
       const coordinates = (
         feature.geometry as GeoJSON.Point
       ).coordinates.slice() as [number, number];
