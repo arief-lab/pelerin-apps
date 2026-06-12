@@ -19,7 +19,15 @@
   "backend": "self",
   "runtime": "none",
   "frontend": ["next", "native-unistyles"],
-  "addons": ["evlog", "husky", "mcp", "pwa", "skills", "turborepo", "ultracite"],
+  "addons": [
+    "evlog",
+    "husky",
+    "mcp",
+    "pwa",
+    "skills",
+    "turborepo",
+    "ultracite"
+  ],
   "examples": ["todo"],
   "auth": "better-auth",
   "payments": "none",
@@ -27,5 +35,5 @@
   "dbSetup": "neon",
   "api": "orpc",
   "webDeploy": "none",
-  "serverDeploy": "none",
+  "serverDeploy": "none"
 }
