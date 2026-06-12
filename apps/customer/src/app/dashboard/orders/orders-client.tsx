@@ -5,7 +5,7 @@ import { Card, CardContent } from "@pèlerin-apps/ui/components/card";
 import { Skeleton } from "@pèlerin-apps/ui/components/skeleton";
 import { cn } from "@pèlerin-apps/ui/lib/utils";
 import { useQuery } from "@tanstack/react-query";
-import { Boxes, Plus } from "lucide-react";
+import { AlertTriangle, Boxes, Plus } from "lucide-react";
 import Link from "next/link";
 
 import { orpc } from "@/utils/orpc";
@@ -14,6 +14,20 @@ export default function OrdersClient() {
   const ordersQuery = useQuery(orpc.orders.list.queryOptions());
 
   const orders = ordersQuery.data ?? [];
+
+  if (ordersQuery.isError && !ordersQuery.isPending) {
+    return (
+      <div className="flex flex-col items-center gap-4 py-12">
+        <AlertTriangle className="h-8 w-8 text-destructive" />
+        <p className="text-center text-muted-foreground text-sm">
+          {ordersQuery.error?.message ?? "Failed to load orders."}
+        </p>
+        <Button onClick={() => ordersQuery.refetch()} variant="outline">
+          Retry
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

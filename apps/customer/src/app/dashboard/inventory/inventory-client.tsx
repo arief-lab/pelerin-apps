@@ -9,7 +9,7 @@ import { Textarea } from "@pèlerin-apps/ui/components/textarea";
 import { cn } from "@pèlerin-apps/ui/lib/utils";
 import { useForm } from "@tanstack/react-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Pencil, Plus, Trash2, X } from "lucide-react";
+import { AlertTriangle, Pencil, Plus, Trash2, X } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
@@ -339,6 +339,27 @@ export default function InventoryClient() {
     deleteMutation.isPending;
 
   const mutationError = getMutationError();
+
+  if (inventoryQuery.isError && !inventoryQuery.isPending) {
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="font-bold text-2xl tracking-tight">Inventory</h1>
+          </div>
+        </div>
+        <div className="flex flex-col items-center gap-4 py-12">
+          <AlertTriangle className="h-8 w-8 text-destructive" />
+          <p className="text-center text-muted-foreground text-sm">
+            {inventoryQuery.error?.message ?? "Failed to load inventory."}
+          </p>
+          <Button onClick={() => inventoryQuery.refetch()} variant="outline">
+            Retry
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   // Determine which view to show
   let content: React.ReactNode;

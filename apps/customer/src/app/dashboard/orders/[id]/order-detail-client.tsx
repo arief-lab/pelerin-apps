@@ -17,7 +17,7 @@ import {
 import { Skeleton } from "@pèlerin-apps/ui/components/skeleton";
 import { cn } from "@pèlerin-apps/ui/lib/utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Loader2, User } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Loader2, User } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -203,6 +203,20 @@ export default function OrderDetailClient({ orderId }: OrderDetailClientProps) {
 
   if (orderQuery.isPending) {
     return <SkeletonLoading />;
+  }
+
+  if (orderQuery.isError && !orderQuery.isPending) {
+    return (
+      <div className="flex flex-col items-center gap-4 py-12">
+        <AlertTriangle className="h-8 w-8 text-destructive" />
+        <p className="text-center text-muted-foreground text-sm">
+          {orderQuery.error?.message ?? "Failed to load order."}
+        </p>
+        <Button onClick={() => orderQuery.refetch()} variant="outline">
+          Retry
+        </Button>
+      </div>
+    );
   }
 
   if (!order) {

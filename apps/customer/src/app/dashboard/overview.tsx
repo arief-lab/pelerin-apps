@@ -10,7 +10,7 @@ import {
 import { Skeleton } from "@pèlerin-apps/ui/components/skeleton";
 import { cn } from "@pèlerin-apps/ui/lib/utils";
 import { useQuery } from "@tanstack/react-query";
-import { Boxes, CreditCard, Package, Plus, Truck } from "lucide-react";
+import { AlertTriangle, Boxes, CreditCard, Package, Plus, Truck } from "lucide-react";
 import Link from "next/link";
 
 import { orpc } from "@/utils/orpc";
@@ -29,6 +29,13 @@ export default function DashboardOverview({
   const orders = ordersQuery.data ?? [];
   const inventory = inventoryQuery.data ?? [];
   const drivers = driversQuery.data?.drivers ?? [];
+
+  const ordersError = ordersQuery.isError && !ordersQuery.isPending;
+  const inventoryError = inventoryQuery.isError && !inventoryQuery.isPending;
+  const driversError = driversQuery.isError && !driversQuery.isPending;
+  const isLoadingOrders = ordersQuery.isPending;
+  const isLoadingDrivers = driversQuery.isPending;
+  const isLoadingInventory = inventoryQuery.isPending;
 
   const pendingOrders = orders.filter((o) => o.status === "pending").length;
   const activeDrivers = drivers.length;
@@ -80,25 +87,36 @@ export default function DashboardOverview({
 
       {/* Summary cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {stats.map((stat) => (
-          <Card key={stat.label}>
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="font-medium text-muted-foreground text-sm">
-                {stat.label}
-              </CardTitle>
-              <div className={cn("rounded-md p-2", stat.bg)}>
-                <stat.icon className={cn("h-4 w-4", stat.color)} />
-              </div>
-            </CardHeader>
-            <CardContent>
-              {ordersQuery.isPending || driversQuery.isPending ? (
-                <Skeleton className="h-8 w-20" />
-              ) : (
-                <p className="font-bold text-2xl">{stat.value}</p>
-              )}
-            </CardContent>
-          </Card>
-        ))}
+        {stats.map((stat) => {
+          const isError =
+            (stat.label === "Pending Orders" && ordersError) ||
+            (stat.label === "Active Drivers" && driversError) ||
+            (stat.label === "Inventory Items" && inventoryError);
+
+          return (
+            <Card key={stat.label}>
+              <CardHeader className="flex flex-row items-center justify-between pb-2">
+                <CardTitle className="font-medium text-muted-foreground text-sm">
+                  {stat.label}
+                </CardTitle>
+                <div className={cn("rounded-md p-2", stat.bg)}>
+                  <stat.icon className={cn("h-4 w-4", stat.color)} />
+                </div>
+              </CardHeader>
+              <CardContent>
+                {isLoadingOrders || isLoadingDrivers || isLoadingInventory ? (
+                  <Skeleton className="h-8 w-20" />
+                ) : isError ? (
+                  <p className="text-destructive text-sm">
+                    Failed to load
+                  </p>
+                ) : (
+                  <p className="font-bold text-2xl">{stat.value}</p>
+                )}
+              </CardContent>
+            </Card>
+          );
+        })}
       </div>
 
       {/* Quick actions */}
@@ -120,7 +138,22 @@ export default function DashboardOverview({
       {/* Recent orders */}
       <div>
         <h2 className="mb-3 font-semibold text-lg">Recent Orders</h2>
-        {ordersQuery.isPending ? (
+        {ordersError ? (
+          <Card>
+            <CardContent className="flex flex-col items-center gap-3 py-8">
+              <AlertTriangle className="h-8 w-8 text-destructive" />
+              <p className="text-center text-muted-foreground text-sm">
+                {ordersQuery.error?.message ?? "Failed to load orders."}
+              </p>
+              <Button
+                onClick={() => ordersQuery.refetch()}
+                variant="outline"
+              >
+                Retry
+              </Button>
+            </CardContent>
+          </Card>
+        ) : ordersQuery.isPending ? (
           <div className="space-y-2">
             {Array.from({ length: 3 }).map((_, i) => (
               <Skeleton className="h-16 w-full" key={i} />
