@@ -1121,14 +1121,6 @@ interface MapRouteProps {
   dashArray?: [number, number];
   /** Optional unique identifier for the route layer */
   id?: string;
-  /** Whether the route is interactive - shows pointer cursor on hover (default: true) */
-  interactive?: boolean;
-  /** Callback when the route line is clicked */
-  onClick?: () => void;
-  /** Callback when mouse enters the route line */
-  onMouseEnter?: () => void;
-  /** Callback when mouse leaves the route line */
-  onMouseLeave?: () => void;
   /** Line opacity from 0 to 1 (default: 0.8) */
   opacity?: number;
   /** Line width in pixels (default: 3) */
@@ -1142,10 +1134,6 @@ function MapRoute({
   width = 3,
   opacity = 0.8,
   dashArray,
-  onClick,
-  onMouseEnter,
-  onMouseLeave,
-  interactive = true,
 }: MapRouteProps) {
   const { map, isLoaded } = useMap();
   const autoId = useId();
@@ -1225,9 +1213,49 @@ function MapRoute({
     }
   }, [isLoaded, map, layerId, color, width, opacity, dashArray]);
 
+  return null;
+}
+
+interface InteractiveRouteProps {
+  /** Line color as CSS color value (default: "#4285F4") */
+  color?: string;
+  /** Array of [longitude, latitude] coordinate pairs defining the route */
+  coordinates: [number, number][];
+  /** Dash pattern [dash length, gap length] for dashed lines */
+  dashArray?: [number, number];
+  /** Optional unique identifier for the route layer */
+  id?: string;
+  /** Callback when the route line is clicked */
+  onClick?: () => void;
+  /** Callback when mouse enters the route line */
+  onMouseEnter?: () => void;
+  /** Callback when mouse leaves the route line */
+  onMouseLeave?: () => void;
+  /** Line opacity from 0 to 1 (default: 0.8) */
+  opacity?: number;
+  /** Line width in pixels (default: 3) */
+  width?: number;
+}
+
+function InteractiveRoute({
+  id: propId,
+  coordinates,
+  color = "#4285F4",
+  width = 3,
+  opacity = 0.8,
+  dashArray,
+  onClick,
+  onMouseEnter,
+  onMouseLeave,
+}: InteractiveRouteProps) {
+  const { map, isLoaded } = useMap();
+  const autoId = useId();
+  const id = propId ?? autoId;
+  const layerId = `route-layer-${id}`;
+
   // Handle click and hover events
   useEffect(() => {
-    if (!(isLoaded && map && interactive)) {
+    if (!(isLoaded && map)) {
       return;
     }
 
@@ -1252,17 +1280,18 @@ function MapRoute({
       map.off("mouseenter", layerId, handleMouseEnter);
       map.off("mouseleave", layerId, handleMouseLeave);
     };
-  }, [
-    isLoaded,
-    map,
-    layerId,
-    onClick,
-    onMouseEnter,
-    onMouseLeave,
-    interactive,
-  ]);
+  }, [isLoaded, map, layerId, onClick, onMouseEnter, onMouseLeave]);
 
-  return null;
+  return (
+    <MapRoute
+      color={color}
+      coordinates={coordinates}
+      dashArray={dashArray}
+      id={id}
+      opacity={opacity}
+      width={width}
+    />
+  );
 }
 
 /** A single arc to render inside <MapArc data={...}>. */
@@ -2007,6 +2036,7 @@ export type { MapArcDatum, MapArcEvent, MapRef, MapViewport };
 export {
   ControlButton,
   ControlGroup,
+  InteractiveRoute,
   Map,
   MapArc,
   MapClusterLayer,
