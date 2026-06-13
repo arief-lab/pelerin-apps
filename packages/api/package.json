@@ -10,6 +10,7 @@
     }
   },
   "scripts": {
+    "check-types": "tsc --noEmit",
     "lint": "ultracite check",
     "test": "bun test"
   },
@@ -20,10 +21,12 @@
     "@orpc/zod": "catalog:",
     "@pèlerin-apps/auth": "workspace:*",
     "@pèlerin-apps/db": "workspace:*",
+    "better-auth": "catalog:",
     "@pèlerin-apps/env": "workspace:*",
     "@types/pg": "^8.16.0",
     "dotenv": "catalog:",
     "drizzle-orm": "catalog:",
+    "evlog": "^2.19.1",
     "next": "catalog:",
     "uploadthing": "^7.7.4",
     "zod": "catalog:"

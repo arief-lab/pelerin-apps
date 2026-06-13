@@ -953,21 +953,21 @@ describe("deliveries.accept", () => {
     ).rejects.toHaveProperty("status", 403);
   });
 
-  it("returns not_found when delivery does not exist or driver not assigned", async () => {
+  it("rejects with NOT_FOUND when delivery does not exist or driver not assigned", async () => {
     (db.query.delivery.findFirst as ReturnType<typeof mock>).mockResolvedValue(
       null
     );
 
-    const result = await call(
-      deliveryRouter.accept,
-      { deliveryId: "nonexistent" },
-      { context: driverCtx }
-    );
-
-    expect(result).toEqual({ status: "not_found" });
+    await expect(
+      call(
+        deliveryRouter.accept,
+        { deliveryId: "nonexistent" },
+        { context: driverCtx }
+      )
+    ).rejects.toHaveProperty("status", 404);
   });
 
-  it("returns invalid_state when delivery is not in assigned status", async () => {
+  it("rejects with BAD_REQUEST when delivery is not in assigned status", async () => {
     (db.query.delivery.findFirst as ReturnType<typeof mock>).mockResolvedValue({
       id: "delivery_001",
       orderId: "order_001",
@@ -978,13 +978,13 @@ describe("deliveries.accept", () => {
       proofPhotoUrl: null,
     });
 
-    const result = await call(
-      deliveryRouter.accept,
-      { deliveryId: "delivery_001" },
-      { context: driverCtx }
-    );
-
-    expect(result).toMatchObject({ status: "invalid_state" });
+    await expect(
+      call(
+        deliveryRouter.accept,
+        { deliveryId: "delivery_001" },
+        { context: driverCtx }
+      )
+    ).rejects.toHaveProperty("status", 400);
   });
 
   it("transitions from assigned to accepted", async () => {
@@ -1068,21 +1068,21 @@ describe("deliveries.markPickedUp", () => {
     ).rejects.toHaveProperty("status", 403);
   });
 
-  it("returns not_found when delivery does not exist", async () => {
+  it("rejects with NOT_FOUND when delivery does not exist", async () => {
     (db.query.delivery.findFirst as ReturnType<typeof mock>).mockResolvedValue(
       null
     );
 
-    const result = await call(
-      deliveryRouter.markPickedUp,
-      { deliveryId: "nonexistent" },
-      { context: driverCtx }
-    );
-
-    expect(result).toEqual({ status: "not_found" });
+    await expect(
+      call(
+        deliveryRouter.markPickedUp,
+        { deliveryId: "nonexistent" },
+        { context: driverCtx }
+      )
+    ).rejects.toHaveProperty("status", 404);
   });
 
-  it("returns invalid_state when delivery is not in accepted status", async () => {
+  it("rejects with BAD_REQUEST when delivery is not in accepted status", async () => {
     (db.query.delivery.findFirst as ReturnType<typeof mock>).mockResolvedValue({
       id: "delivery_001",
       orderId: "order_001",
@@ -1093,13 +1093,13 @@ describe("deliveries.markPickedUp", () => {
       proofPhotoUrl: null,
     });
 
-    const result = await call(
-      deliveryRouter.markPickedUp,
-      { deliveryId: "delivery_001" },
-      { context: driverCtx }
-    );
-
-    expect(result).toMatchObject({ status: "invalid_state" });
+    await expect(
+      call(
+        deliveryRouter.markPickedUp,
+        { deliveryId: "delivery_001" },
+        { context: driverCtx }
+      )
+    ).rejects.toHaveProperty("status", 400);
   });
 
   it("transitions from accepted to in_transit and sets pickupAt", async () => {
@@ -1193,19 +1193,22 @@ describe("uploads.uploadProofPhoto", () => {
     ).rejects.toHaveProperty("status", 403);
   });
 
-  it("returns not_found when delivery does not exist or driver not assigned", async () => {
+  it("rejects with NOT_FOUND when delivery does not exist or driver not assigned", async () => {
     (db.query.delivery.findFirst as ReturnType<typeof mock>).mockResolvedValue(
       null
     );
 
-    const result = await call(
-      uploadRouter.uploadProofPhoto,
-      { deliveryId: "nonexistent", photoUrl: "https://example.com/photo.jpg" },
-      { context: driverCtx }
-    );
-
-    expect(result).toEqual({
-      status: "not_found",
+    await expect(
+      call(
+        uploadRouter.uploadProofPhoto,
+        {
+          deliveryId: "nonexistent",
+          photoUrl: "https://example.com/photo.jpg",
+        },
+        { context: driverCtx }
+      )
+    ).rejects.toMatchObject({
+      status: 404,
       message: "Delivery not found or you are not assigned to this delivery.",
     });
   });
