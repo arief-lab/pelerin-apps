@@ -1,4 +1,4 @@
-import { db, delivery } from "@pèlerin-apps/db";
+import { db, delivery, order } from "@pèlerin-apps/db";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 
@@ -257,6 +257,12 @@ export const deliveryRouter = {
           deliveredAt: now,
         })
         .where(eq(delivery.id, input.deliveryId));
+
+      // Also update the parent Order status
+      await db
+        .update(order)
+        .set({ status: "delivered" })
+        .where(eq(order.id, deliveryRow.order.id));
 
       const updated = await db.query.delivery.findFirst({
         where: eq(delivery.id, input.deliveryId),
