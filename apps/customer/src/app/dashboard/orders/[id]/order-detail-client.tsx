@@ -19,13 +19,11 @@ import { cn } from "@pèlerin-apps/ui/lib/utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, ArrowLeft, Loader2, User } from "lucide-react";
 import Link from "next/link";
-
-import DeliveryTrackingMap from "./delivery-tracking-map";
-import ProofPhotoUpload from "./proof-photo-upload";
 import { useState } from "react";
 import { toast } from "sonner";
-
 import { orpc } from "@/utils/orpc";
+import DeliveryTrackingMap from "./delivery-tracking-map";
+import ProofPhotoUpload from "./proof-photo-upload";
 
 interface OrderDetailClientProps {
   orderId: string;

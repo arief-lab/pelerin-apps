@@ -91,7 +91,7 @@ export default function CustomersPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                <div className="space-y-1 text-xs text-muted-foreground">
+                <div className="space-y-1 text-muted-foreground text-xs">
                   <p>
                     <span className="font-medium">Slug:</span> {c.slug}
                   </p>

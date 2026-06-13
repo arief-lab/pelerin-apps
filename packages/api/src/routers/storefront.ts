@@ -1,8 +1,18 @@
-import { customer, db, delivery, order, storefrontConfig } from "@pèlerin-apps/db";
+import {
+  customer,
+  db,
+  delivery,
+  order,
+  storefrontConfig,
+} from "@pèlerin-apps/db";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 
-import { customerProcedure, platformProcedure, publicProcedure } from "../index";
+import {
+  customerProcedure,
+  platformProcedure,
+  publicProcedure,
+} from "../index";
 
 interface ConfigResult {
   bannerUrl: string | null;
@@ -83,10 +93,10 @@ export const storefrontRouter = {
   getConfigByCustomerId: platformProcedure
     .input(z.object({ customerId: z.string().min(1) }))
     .handler(async ({ input }) => {
-      const customerRow = await db.query.customer.findFirst({
+      const customerRow = (await db.query.customer.findFirst({
         columns: { id: true, name: true },
         where: eq(customer.id, input.customerId),
-      }) as { id: string; name: string } | undefined;
+      })) as { id: string; name: string } | undefined;
       return resolveConfig(customerRow ?? null);
     }),
 

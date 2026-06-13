@@ -42,12 +42,12 @@ export default function CartClient({ subdomainSlug }: CartClientProps) {
 
   const [deliveryAddress, setDeliveryAddress] = useState("");
   const [notes, setNotes] = useState("");
-  const [confirmationOrderId, setConfirmationOrderId] = useState<
-    string | null
-  >(null);
+  const [confirmationOrderId, setConfirmationOrderId] = useState<string | null>(
+    null
+  );
 
   const placeOrderMutation = useMutation(
-    orpc.storefront.placeOrder.mutationOptions(),
+    orpc.storefront.placeOrder.mutationOptions()
   );
 
   const configQuery = useQuery(orpc.storefront.getConfig.queryOptions());
@@ -73,9 +73,7 @@ export default function CartClient({ subdomainSlug }: CartClientProps) {
         setConfirmationOrderId(result.orderId);
         toast.success("Order placed successfully!");
       } else if (result.status === "item_unavailable") {
-        toast.error(
-          `"${result.itemName}" is no longer available.`,
-        );
+        toast.error(`"${result.itemName}" is no longer available.`);
       } else if (result.status === "invalid_items") {
         toast.error("Some items are no longer available. Please refresh.");
       } else {
@@ -186,9 +184,7 @@ export default function CartClient({ subdomainSlug }: CartClientProps) {
 
                   {/* Item info */}
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-medium text-sm">
-                      {item.name}
-                    </p>
+                    <p className="truncate font-medium text-sm">{item.name}</p>
                     <p className="text-muted-foreground text-xs">
                       €{(item.priceCents / 100).toFixed(2)} each
                     </p>
@@ -200,10 +196,7 @@ export default function CartClient({ subdomainSlug }: CartClientProps) {
                       aria-label="Decrease quantity"
                       disabled={placeOrderMutation.isPending}
                       onClick={() =>
-                        updateQuantity(
-                          item.inventoryItemId,
-                          item.quantity - 1,
-                        )
+                        updateQuantity(item.inventoryItemId, item.quantity - 1)
                       }
                       size="icon-xs"
                       variant="outline"
@@ -217,10 +210,7 @@ export default function CartClient({ subdomainSlug }: CartClientProps) {
                       aria-label="Increase quantity"
                       disabled={placeOrderMutation.isPending}
                       onClick={() =>
-                        updateQuantity(
-                          item.inventoryItemId,
-                          item.quantity + 1,
-                        )
+                        updateQuantity(item.inventoryItemId, item.quantity + 1)
                       }
                       size="icon-xs"
                       variant="outline"
@@ -231,10 +221,7 @@ export default function CartClient({ subdomainSlug }: CartClientProps) {
 
                   {/* Line total */}
                   <p className="w-20 text-right font-semibold text-sm">
-                    €
-                    {((item.priceCents * item.quantity) / 100).toFixed(
-                      2,
-                    )}
+                    €{((item.priceCents * item.quantity) / 100).toFixed(2)}
                   </p>
 
                   {/* Remove */}
@@ -256,10 +243,7 @@ export default function CartClient({ subdomainSlug }: CartClientProps) {
           <Card>
             <CardContent className="flex items-center justify-between py-4">
               <span className="font-medium">Total</span>
-              <span
-                className="font-bold text-xl"
-                style={{ color: brandColor }}
-              >
+              <span className="font-bold text-xl" style={{ color: brandColor }}>
                 €{(totalCents / 100).toFixed(2)}
               </span>
             </CardContent>
@@ -272,9 +256,7 @@ export default function CartClient({ subdomainSlug }: CartClientProps) {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="delivery-address">
-                  Delivery Address
-                </Label>
+                <Label htmlFor="delivery-address">Delivery Address</Label>
                 <Input
                   disabled={placeOrderMutation.isPending}
                   id="delivery-address"
@@ -309,8 +291,7 @@ export default function CartClient({ subdomainSlug }: CartClientProps) {
               <Button
                 className="w-full"
                 disabled={
-                  !deliveryAddress.trim() ||
-                  placeOrderMutation.isPending
+                  !deliveryAddress.trim() || placeOrderMutation.isPending
                 }
                 onClick={handlePlaceOrder}
                 size="lg"

@@ -10,13 +10,13 @@ export interface CartItem {
 }
 
 interface CartState {
-  items: CartItem[];
   addItem: (item: Omit<CartItem, "quantity">) => void;
-  removeItem: (inventoryItemId: string) => void;
-  updateQuantity: (inventoryItemId: string, quantity: number) => void;
   clearCart: () => void;
-  totalItems: () => number;
+  items: CartItem[];
+  removeItem: (inventoryItemId: string) => void;
   totalCents: () => number;
+  totalItems: () => number;
+  updateQuantity: (inventoryItemId: string, quantity: number) => void;
 }
 
 export const useCartStore = create<CartState>()(
@@ -27,14 +27,14 @@ export const useCartStore = create<CartState>()(
       addItem: (item) =>
         set((state) => {
           const existing = state.items.find(
-            (i) => i.inventoryItemId === item.inventoryItemId,
+            (i) => i.inventoryItemId === item.inventoryItemId
           );
           if (existing) {
             return {
               items: state.items.map((i) =>
                 i.inventoryItemId === item.inventoryItemId
                   ? { ...i, quantity: i.quantity + 1 }
-                  : i,
+                  : i
               ),
             };
           }
@@ -46,7 +46,7 @@ export const useCartStore = create<CartState>()(
       removeItem: (inventoryItemId) =>
         set((state) => ({
           items: state.items.filter(
-            (i) => i.inventoryItemId !== inventoryItemId,
+            (i) => i.inventoryItemId !== inventoryItemId
           ),
         })),
 
@@ -55,29 +55,26 @@ export const useCartStore = create<CartState>()(
           if (quantity <= 0) {
             return {
               items: state.items.filter(
-                (i) => i.inventoryItemId !== inventoryItemId,
+                (i) => i.inventoryItemId !== inventoryItemId
               ),
             };
           }
           return {
             items: state.items.map((i) =>
-              i.inventoryItemId === inventoryItemId
-                ? { ...i, quantity }
-                : i,
+              i.inventoryItemId === inventoryItemId ? { ...i, quantity } : i
             ),
           };
         }),
 
       clearCart: () => set({ items: [] }),
 
-      totalItems: () =>
-        get().items.reduce((sum, i) => sum + i.quantity, 0),
+      totalItems: () => get().items.reduce((sum, i) => sum + i.quantity, 0),
 
       totalCents: () =>
         get().items.reduce((sum, i) => sum + i.priceCents * i.quantity, 0),
     }),
     {
       name: "pelerin-cart",
-    },
-  ),
+    }
+  )
 );

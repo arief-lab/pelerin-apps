@@ -10,7 +10,14 @@ import {
 import { Skeleton } from "@pèlerin-apps/ui/components/skeleton";
 import { cn } from "@pèlerin-apps/ui/lib/utils";
 import { useQuery } from "@tanstack/react-query";
-import { AlertTriangle, Boxes, CreditCard, Package, Plus, Truck } from "lucide-react";
+import {
+  AlertTriangle,
+  Boxes,
+  CreditCard,
+  Package,
+  Plus,
+  Truck,
+} from "lucide-react";
 import Link from "next/link";
 
 import { orpc } from "@/utils/orpc";
@@ -107,9 +114,7 @@ export default function DashboardOverview({
                 {isLoadingOrders || isLoadingDrivers || isLoadingInventory ? (
                   <Skeleton className="h-8 w-20" />
                 ) : isError ? (
-                  <p className="text-destructive text-sm">
-                    Failed to load
-                  </p>
+                  <p className="text-destructive text-sm">Failed to load</p>
                 ) : (
                   <p className="font-bold text-2xl">{stat.value}</p>
                 )}
@@ -145,10 +150,7 @@ export default function DashboardOverview({
               <p className="text-center text-muted-foreground text-sm">
                 {ordersQuery.error?.message ?? "Failed to load orders."}
               </p>
-              <Button
-                onClick={() => ordersQuery.refetch()}
-                variant="outline"
-              >
+              <Button onClick={() => ordersQuery.refetch()} variant="outline">
                 Retry
               </Button>
             </CardContent>

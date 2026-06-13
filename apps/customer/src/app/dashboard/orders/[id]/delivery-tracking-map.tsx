@@ -45,7 +45,7 @@ interface DeliveryTrackingMapProps {
 
 export default function DeliveryTrackingMap({
   deliveryId,
-  pollInterval = 30000,
+  pollInterval = 30_000,
 }: DeliveryTrackingMapProps) {
   const mapRef = useRef<MapRef | null>(null);
   const initialViewportSet = useRef(false);
@@ -61,7 +61,7 @@ export default function DeliveryTrackingMap({
 
   // Fit map to show both pickup and delivery markers on first successful load
   useEffect(() => {
-    if (!data || !mapRef.current || initialViewportSet.current) {
+    if (!(data && mapRef.current) || initialViewportSet.current) {
       return;
     }
     const centerLng = (data.pickupLng + data.deliveryLng) / 2;
@@ -118,10 +118,7 @@ export default function DeliveryTrackingMap({
         styles={{ light: osmStyle, dark: osmStyle }}
       >
         {/* Pickup pin - green */}
-        <MapMarker
-          latitude={data.pickupLat}
-          longitude={data.pickupLng}
-        >
+        <MapMarker latitude={data.pickupLat} longitude={data.pickupLng}>
           <MarkerContent>
             <div className="relative">
               <div className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-emerald-500 shadow-lg">
@@ -135,7 +132,7 @@ export default function DeliveryTrackingMap({
                 >
                   <title>Pickup location</title>
                   <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                  <circle cx="12" cy="10" r="3" fill="currentColor" />
+                  <circle cx="12" cy="10" fill="currentColor" r="3" />
                 </svg>
               </div>
               <MarkerLabel>Pickup</MarkerLabel>
@@ -144,10 +141,7 @@ export default function DeliveryTrackingMap({
         </MapMarker>
 
         {/* Delivery pin - red */}
-        <MapMarker
-          latitude={data.deliveryLat}
-          longitude={data.deliveryLng}
-        >
+        <MapMarker latitude={data.deliveryLat} longitude={data.deliveryLng}>
           <MarkerContent>
             <div className="relative">
               <div className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-red-500 shadow-lg">
@@ -161,7 +155,7 @@ export default function DeliveryTrackingMap({
                 >
                   <title>Delivery location</title>
                   <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                  <circle cx="12" cy="10" r="3" fill="currentColor" />
+                  <circle cx="12" cy="10" fill="currentColor" r="3" />
                 </svg>
               </div>
               <MarkerLabel>Delivery</MarkerLabel>
@@ -170,10 +164,7 @@ export default function DeliveryTrackingMap({
         </MapMarker>
 
         {/* Driver marker - blue dot */}
-        <MapMarker
-          latitude={data.lat}
-          longitude={data.lng}
-        >
+        <MapMarker latitude={data.lat} longitude={data.lng}>
           <MarkerContent>
             <div className="relative">
               <div className="flex h-6 w-6 animate-pulse items-center justify-center rounded-full border-2 border-white bg-blue-500 shadow-lg">
