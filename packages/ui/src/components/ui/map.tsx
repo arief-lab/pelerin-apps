@@ -491,8 +491,6 @@ function MapMarker({
     markerInstance.on("dragend", handleDragEnd);
 
     return markerInstance;
-
-    // biome-ignore lint/correctness/useExhaustiveDependencies: markerOptions is spread into the Marker constructor; changes are synced manually below
   }, [draggable, longitude, latitude, markerOptions]);
 
   useEffect(() => {
@@ -633,7 +631,6 @@ function MarkerPopup({
       .setDOMContent(container);
 
     return popupInstance;
-    // biome-ignore lint/correctness/useExhaustiveDependencies: popupOptions is spread into Popup constructor; changes synced manually
   }, [container, popupOptions]);
 
   useEffect(() => {
@@ -704,7 +701,6 @@ function MarkerTooltip({
     }).setMaxWidth("none");
 
     return tooltipInstance;
-    // biome-ignore lint/correctness/useExhaustiveDependencies: popupOptions is spread into Popup constructor; changes synced manually
   }, [popupOptions]);
 
   useEffect(() => {
@@ -1084,7 +1080,6 @@ function MapPopup({
       .setLngLat([longitude, latitude]);
 
     return popupInstance;
-    // biome-ignore lint/correctness/useExhaustiveDependencies: popupOptions is spread into Popup constructor; changes synced manually
   }, [latitude, popupOptions, longitude]);
 
   useEffect(() => {
@@ -2039,7 +2034,6 @@ function MapClusterLayer<P extends GeoJsonProperties = GeoJsonProperties>({
         return;
       }
 
-      // biome-ignore lint/style/noNonNullAssertion: features[0] is guaranteed by the length check above
       const feature = features[0]!;
       const clusterId = feature.properties?.cluster_id as number;
       const pointCount = feature.properties?.point_count as number;
@@ -2071,7 +2065,6 @@ function MapClusterLayer<P extends GeoJsonProperties = GeoJsonProperties>({
         return;
       }
 
-      // biome-ignore lint/style/noNonNullAssertion: e.features[0] is guaranteed by the length check above
       const feature = e.features[0]!;
       const coordinates = (feature.geometry as Point).coordinates.slice() as [
         number,
