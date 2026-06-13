@@ -1,9 +1,2 @@
-import { Loader2 } from "lucide-react";
-
-export default function Loader() {
-  return (
-    <div className="flex h-full items-center justify-center pt-8">
-      <Loader2 className="animate-spin" />
-    </div>
-  );
-}
+// biome-ignore lint/performance/noBarrelFile: Re-exports the shared component so all @/components/loader imports continue to work
+export { default } from "@pèlerin-apps/ui/components/loader";

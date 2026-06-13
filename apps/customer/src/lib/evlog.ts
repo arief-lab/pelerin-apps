@@ -1,10 +1,9 @@
-import { createEvlog } from "evlog/next";
-import { createInstrumentation } from "evlog/next/instrumentation";
-
-export const { withEvlog, useLogger, log, createError } = createEvlog({
-  service: "pèlerin-apps-web",
-});
-
-export const { register, onRequestError } = createInstrumentation({
-  service: "pèlerin-apps-web",
-});
+// biome-ignore lint/performance/noBarrelFile: Re-exports the shared evlog so all @/lib/evlog imports (including instrumentation.ts dynamic import) continue to work
+export {
+  createError,
+  log,
+  onRequestError,
+  register,
+  useLogger,
+  withEvlog,
+} from "@pèlerin-apps/api/lib/evlog";

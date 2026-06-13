@@ -1,28 +1,10 @@
 "use client";
 
-import { Toaster } from "@pèlerin-apps/ui/components/sonner";
-import { QueryClientProvider } from "@tanstack/react-query";
-import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-import { NuqsAdapter } from "nuqs/adapters/next/app";
+import SharedProviders from "@pèlerin-apps/ui/components/providers";
 import { queryClient } from "@/utils/orpc";
-
-import { ThemeProvider } from "./theme-provider";
 
 export default function Providers({ children }: { children: React.ReactNode }) {
   return (
-    <NuqsAdapter>
-      <ThemeProvider
-        attribute="class"
-        defaultTheme="system"
-        disableTransitionOnChange
-        enableSystem
-      >
-        <QueryClientProvider client={queryClient}>
-          {children}
-          <ReactQueryDevtools />
-        </QueryClientProvider>
-        <Toaster richColors />
-      </ThemeProvider>
-    </NuqsAdapter>
+    <SharedProviders queryClient={queryClient}>{children}</SharedProviders>
   );
 }

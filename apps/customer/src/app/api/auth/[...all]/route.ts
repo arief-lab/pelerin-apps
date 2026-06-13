@@ -1,4 +1,2 @@
-import { auth } from "@pèlerin-apps/auth";
-import { toNextJsHandler } from "better-auth/next-js";
-
-export const { GET, POST } = toNextJsHandler(auth);
+// biome-ignore lint/performance/noBarrelFile: Next.js route handler — the file path is the routing contract
+export { GET, POST } from "@pèlerin-apps/api/next/auth-handler";
