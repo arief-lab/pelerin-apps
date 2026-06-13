@@ -1,6 +1,6 @@
 # 10 — Platform Admin Dashboard: Customer List + Create
 
-> Status: `ready-for-agent`
+> Status: `in-progress`
 
 ## Parent
 

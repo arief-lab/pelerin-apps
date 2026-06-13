@@ -1,6 +1,6 @@
 # 14 — Customer Dashboard Shell
 
-> Status: `ready-for-agent`
+> Status: `done`
 
 ## Parent
 

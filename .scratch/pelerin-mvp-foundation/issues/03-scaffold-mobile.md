@@ -1,6 +1,6 @@
 # 03 — Scaffold `apps/mobile` (Next.js PWA)
 
-> Status: `ready-for-agent`
+> Status: `done`
 
 ## Parent
 

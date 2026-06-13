@@ -1,6 +1,6 @@
 # 05 — Better Auth Multi-Tenancy Middleware
 
-> Status: `ready-for-agent`
+> Status: `done`
 
 ## Parent
 

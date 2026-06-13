@@ -1,6 +1,6 @@
 # 27 — Storefront Branding Config UI
 
-> Status: `ready-for-agent`
+> Status: `done`
 
 ## Parent
 

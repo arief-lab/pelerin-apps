@@ -1,6 +1,6 @@
 # 04 — DB Schemas
 
-> Status: `ready-for-agent`
+> Status: `done`
 
 ## Parent
 

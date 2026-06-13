@@ -1,6 +1,6 @@
 # 33 — Final Wiring + Integration Smoke Test
 
-> Status: `ready-for-agent`
+> Status: `in-progress`
 
 ## Parent
 

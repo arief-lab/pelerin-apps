@@ -1,6 +1,6 @@
 # 07 — Contract Tests: Auth + Multi-Tenancy
 
-> Status: `ready-for-agent`
+> Status: `done`
 
 ## Parent
 

@@ -1,6 +1,6 @@
 # 08 — Platform Admin Signup + Login
 
-> Status: `ready-for-agent`
+> Status: `in-progress`
 
 ## Parent
 

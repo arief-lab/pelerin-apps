@@ -1,6 +1,6 @@
 # 01 — Rename `apps/web` → `apps/customer`, delete `apps/native`, update refs
 
-> Status: `ready-for-agent`
+> Status: `done`
 
 ## Parent
 

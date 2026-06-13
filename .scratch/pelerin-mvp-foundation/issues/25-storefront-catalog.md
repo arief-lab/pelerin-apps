@@ -1,6 +1,6 @@
 # 25 — Storefront Catalog
 
-> Status: `ready-for-agent`
+> Status: `done`
 
 ## Parent
 

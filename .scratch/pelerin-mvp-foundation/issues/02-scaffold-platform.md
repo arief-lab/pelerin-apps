@@ -1,6 +1,6 @@
 # 02 — Scaffold `apps/platform` (fresh Next.js)
 
-> Status: `ready-for-agent`
+> Status: `done`
 
 ## Parent
 

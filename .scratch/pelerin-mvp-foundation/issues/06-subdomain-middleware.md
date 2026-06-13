@@ -1,6 +1,6 @@
 # 06 — Subdomain Middleware
 
-> Status: `ready-for-agent`
+> Status: `done`
 
 ## Parent
 

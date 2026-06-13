@@ -1,6 +1,6 @@
 # 31 — Dashboard Overview + Unified Sidebar Navigation
 
-> Status: `ready-for-agent`
+> Status: `done`
 
 ## Parent
 

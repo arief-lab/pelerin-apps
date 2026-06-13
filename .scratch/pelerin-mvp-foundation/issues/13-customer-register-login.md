@@ -1,6 +1,6 @@
 # 13 — Customer Registration + Login at Subdomain
 
-> Status: `ready-for-agent`
+> Status: `done`
 
 ## Parent
 

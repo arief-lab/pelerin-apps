@@ -1,6 +1,6 @@
 # 29 — Revenue Log + CSV Export
 
-> Status: `ready-for-agent`
+> Status: `done`
 
 ## Parent
 

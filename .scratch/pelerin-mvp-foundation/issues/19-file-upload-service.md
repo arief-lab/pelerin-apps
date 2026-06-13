@@ -1,6 +1,6 @@
 # 19 — File Upload Service
 
-> Status: `ready-for-agent`
+> Status: `done`
 
 ## Parent
 

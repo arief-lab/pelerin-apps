@@ -1,6 +1,6 @@
 # 16 — Manual Order Creation
 
-> Status: `ready-for-agent`
+> Status: `done`
 
 ## Parent
 

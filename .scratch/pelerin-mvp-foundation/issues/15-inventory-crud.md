@@ -1,6 +1,6 @@
 # 15 — Inventory CRUD
 
-> Status: `ready-for-agent`
+> Status: `done`
 
 ## Parent
 
