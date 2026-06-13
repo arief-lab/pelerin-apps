@@ -63,6 +63,7 @@ import { db } from "./db-mock";
 const { deliveryRouter } = await import("../routers/deliveries");
 const { revenueRouter } = await import("../routers/revenue");
 const { uploadRouter } = await import("../routers/uploads");
+const { billingRouter } = await import("../routers/billing");
 
 beforeEach(() => {
   // Reset all query mocks
@@ -1154,6 +1155,183 @@ describe("deliveries.markPickedUp", () => {
         { context: driverCtx }
       )
     ).rejects.toThrow();
+  });
+});
+
+// ==========================================================================
+// deliveries.markDelivered
+// ==========================================================================
+
+describe("deliveries.markDelivered", () => {
+  const driverCtx = {
+    session: mockDriverSession,
+    role: "driver",
+  };
+
+  it("rejects with UNAUTHORIZED (401) when no session", async () => {
+    await expect(
+      call(
+        deliveryRouter.markDelivered,
+        { deliveryId: "delivery_001" },
+        { context: {} }
+      )
+    ).rejects.toHaveProperty("status", 401);
+  });
+
+  it("rejects with FORBIDDEN (403) when role is not driver", async () => {
+    await expect(
+      call(
+        deliveryRouter.markDelivered,
+        { deliveryId: "delivery_001" },
+        { context: { session: mockSession, role: "customer_admin" } }
+      )
+    ).rejects.toHaveProperty("status", 403);
+  });
+
+  it("rejects with NOT_FOUND when delivery does not exist", async () => {
+    (db.query.delivery.findFirst as ReturnType<typeof mock>).mockResolvedValue(
+      null
+    );
+
+    await expect(
+      call(
+        deliveryRouter.markDelivered,
+        { deliveryId: "nonexistent" },
+        { context: driverCtx }
+      )
+    ).rejects.toHaveProperty("status", 404);
+  });
+
+  it("rejects with BAD_REQUEST when delivery is not in in_transit status", async () => {
+    (db.query.delivery.findFirst as ReturnType<typeof mock>).mockResolvedValue({
+      id: "delivery_001",
+      orderId: "order_001",
+      driverId: "driver_001",
+      status: "accepted",
+      pickupAt: null,
+      deliveredAt: null,
+      proofPhotoUrl: null,
+    });
+
+    await expect(
+      call(
+        deliveryRouter.markDelivered,
+        { deliveryId: "delivery_001" },
+        { context: driverCtx }
+      )
+    ).rejects.toHaveProperty("status", 400);
+  });
+
+  it("transitions from in_transit to delivered and updates Order status", async () => {
+    (db.query.delivery.findFirst as ReturnType<typeof mock>)
+      // First call: validation finds in_transit delivery with order
+      .mockResolvedValueOnce({
+        id: "delivery_001",
+        orderId: "order_001",
+        driverId: "driver_001",
+        status: "in_transit",
+        pickupAt: new Date(),
+        deliveredAt: null,
+        proofPhotoUrl: null,
+        order: {
+          id: "order_001",
+          customerId: "cust_001",
+          status: "picked_up",
+          pickupAddress: "Store",
+          deliveryAddress: "123 Rue de Rivoli, Paris",
+          notes: null,
+          lineItems: [],
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
+      })
+      // Second call: post-update returns delivery with delivered status
+      .mockResolvedValueOnce({
+        id: "delivery_001",
+        orderId: "order_001",
+        driverId: "driver_001",
+        status: "delivered",
+        pickupAt: new Date(),
+        deliveredAt: new Date(),
+        proofPhotoUrl: null,
+        order: {
+          id: "order_001",
+          customerId: "cust_001",
+          status: "delivered",
+          pickupAddress: "Store",
+          deliveryAddress: "123 Rue de Rivoli, Paris",
+          notes: null,
+          lineItems: [],
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
+      });
+
+    const result = await call(
+      deliveryRouter.markDelivered,
+      { deliveryId: "delivery_001" },
+      { context: driverCtx }
+    );
+
+    expect(result).toMatchObject({ status: "delivered" });
+    expect(result?.delivery?.status).toBe("delivered");
+    expect(result?.delivery?.order?.status).toBe("delivered");
+    expect(result?.deliveredAt).toBeInstanceOf(Date);
+  });
+
+  it("rejects empty delivery ID", async () => {
+    await expect(
+      call(
+        deliveryRouter.markDelivered,
+        { deliveryId: "" },
+        { context: driverCtx }
+      )
+    ).rejects.toThrow();
+  });
+});
+
+// ==========================================================================
+// billing.getCustomerPlans
+// ==========================================================================
+
+describe("billing.getCustomerPlans", () => {
+  const platformCtx = {
+    session: mockSession,
+    role: "platform_admin",
+  };
+
+  it("rejects with UNAUTHORIZED (401) when no session", async () => {
+    await expect(
+      call(billingRouter.getCustomerPlans, {}, { context: {} })
+    ).rejects.toHaveProperty("status", 401);
+  });
+
+  it("rejects with FORBIDDEN (403) when role is not platform_admin", async () => {
+    await expect(
+      call(
+        billingRouter.getCustomerPlans,
+        {},
+        {
+          context: { session: mockSession, role: "customer_admin" },
+        }
+      )
+    ).rejects.toHaveProperty("status", 403);
+  });
+
+  it("returns hardcoded Free Trial plans for platform admin", async () => {
+    const result = await call(
+      billingRouter.getCustomerPlans,
+      {},
+      { context: platformCtx }
+    );
+
+    expect(Array.isArray(result)).toBe(true);
+    expect(result).toHaveLength(1);
+    expect(result[0]).toMatchObject({
+      customerId: "all",
+      plan: "Free Trial",
+      status: "active",
+    });
   });
 });
 
