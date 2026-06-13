@@ -99,7 +99,7 @@ export default function RegisterClient({
             ...({
               customerId: inviteCustomerId,
               role: "driver",
-            // biome-ignore lint/suspicious/noExplicitAny: Better Auth expects unknown extra fields
+              // biome-ignore lint/suspicious/noExplicitAny: Better Auth expects unknown extra fields
             } as any),
           },
           {

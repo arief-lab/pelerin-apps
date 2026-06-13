@@ -34,9 +34,7 @@ function renderInventoryContent(
   onRemove: (id: string) => void
 ) {
   if (inventoryQuery.isPending) {
-    return (
-      <p className="text-muted-foreground text-xs">Loading inventory…</p>
-    );
+    return <p className="text-muted-foreground text-xs">Loading inventory…</p>;
   }
 
   if (inventory.length === 0) {
@@ -227,7 +225,13 @@ export default function OrderForm({ onSubmit, isPending }: OrderFormProps) {
 
       <div className="space-y-2">
         <Label>Items</Label>
-        {renderInventoryContent(inventoryQuery, inventory, selectedItems, addItem, removeItem)}
+        {renderInventoryContent(
+          inventoryQuery,
+          inventory,
+          selectedItems,
+          addItem,
+          removeItem
+        )}
       </div>
 
       <form.Field name="notes">

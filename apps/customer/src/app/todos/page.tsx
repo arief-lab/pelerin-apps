@@ -36,9 +36,7 @@ function renderTodosContent(
   }
 
   if (todos.length === 0) {
-    return (
-      <p className="py-4 text-center">No todos yet. Add one above!</p>
-    );
+    return <p className="py-4 text-center">No todos yet. Add one above!</p>;
   }
 
   return (
