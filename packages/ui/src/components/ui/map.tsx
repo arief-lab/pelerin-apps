@@ -176,6 +176,7 @@ function getViewport(map: MapLibreGL.Map): MapViewport {
   };
 }
 
+// biome-ignore lint/style/noShadowRestrictedNames: Map is the canonical component name
 const Map = function Map({
   children,
   className,
@@ -278,7 +279,7 @@ const Map = function Map({
       setIsStyleLoaded(false);
       setMapInstance(null);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // biome-ignore lint/correctness/useExhaustiveDependencies: Initialization effect intentionally depends on these values via refs
   }, [
     viewport,
     props,
@@ -471,7 +472,7 @@ function MapMarker({
 
     return markerInstance;
 
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // biome-ignore lint/correctness/useExhaustiveDependencies: markerOptions is spread into the Marker constructor; changes are synced manually below
   }, [draggable, longitude, latitude, markerOptions]);
 
   useEffect(() => {
@@ -485,7 +486,7 @@ function MapMarker({
       marker.remove();
     };
 
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // biome-ignore lint/correctness/useExhaustiveDependencies: map is stable; addTo/remove are refs
   }, [map, marker.remove, marker.addTo]);
 
   if (
@@ -590,7 +591,7 @@ function MarkerPopup({
       .setDOMContent(container);
 
     return popupInstance;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // biome-ignore lint/correctness/useExhaustiveDependencies: popupOptions is spread into Popup constructor; changes synced manually
   }, [container, popupOptions]);
 
   useEffect(() => {
@@ -604,7 +605,7 @@ function MarkerPopup({
     return () => {
       marker.setPopup(null);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // biome-ignore lint/correctness/useExhaustiveDependencies: map/container are stable; popup methods are refs
   }, [map, popup.setDOMContent, popup, container, marker.setPopup]);
 
   if (popup.isOpen()) {
@@ -1015,7 +1016,7 @@ function MapPopup({
       .setLngLat([longitude, latitude]);
 
     return popupInstance;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // biome-ignore lint/correctness/useExhaustiveDependencies: popupOptions is spread into Popup constructor; changes synced manually
   }, [latitude, popupOptions, longitude]);
 
   useEffect(() => {
@@ -1366,6 +1367,7 @@ function buildArcCoordinates(
   // longitudes may fall outside [-180, 180]; MapLibre renders them correctly
   // on the globe projection, and on mercator when world copies are enabled.
   const rawDx = xTo - x0;
+  // biome-ignore lint/style/noNestedTernary: Intentional 3-way antimeridian unwrap
   const x2 = rawDx > 180 ? xTo - 360 : rawDx < -180 ? xTo + 360 : xTo;
   const dx = x2 - x0;
   const dy = y2 - y0;
@@ -1883,6 +1885,7 @@ function MapClusterLayer<
         return;
       }
 
+      // biome-ignore lint/style/noNonNullAssertion: features[0] is guaranteed by the length check above
       const feature = features[0]!;
       const clusterId = feature.properties?.cluster_id as number;
       const pointCount = feature.properties?.point_count as number;
@@ -1914,6 +1917,7 @@ function MapClusterLayer<
         return;
       }
 
+      // biome-ignore lint/style/noNonNullAssertion: e.features[0] is guaranteed by the length check above
       const feature = e.features[0]!;
       const coordinates = (
         feature.geometry as GeoJSON.Point
