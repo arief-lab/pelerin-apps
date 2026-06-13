@@ -1,7 +1,5 @@
-import { createORPCClient } from "@orpc/client";
-import { RPCLink } from "@orpc/client/fetch";
 import { createTanstackQueryUtils } from "@orpc/tanstack-query";
-import type { AppRouterClient } from "@pèlerin-apps/api/routers/index";
+import { createRpcClient } from "@pèlerin-apps/api/shared-client";
 import { QueryCache, QueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
@@ -24,24 +22,6 @@ export function createQueryClient() {
 
 export const queryClient = createQueryClient();
 
-export const link = new RPCLink({
-  url: `${typeof window === "undefined" ? "http://localhost:3001" : window.location.origin}/api/rpc`,
-  fetch(url, options) {
-    return fetch(url, {
-      ...options,
-      credentials: "include",
-    });
-  },
-  headers: async () => {
-    if (typeof window !== "undefined") {
-      return {};
-    }
-
-    const { headers } = await import("next/headers");
-    return Object.fromEntries(await headers());
-  },
-});
-
-export const client: AppRouterClient = createORPCClient(link);
+export const client = createRpcClient();
 
 export const orpc = createTanstackQueryUtils(client);
