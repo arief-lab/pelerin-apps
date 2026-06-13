@@ -24,6 +24,7 @@
     "dotenv": "catalog:",
     "drizzle-orm": "catalog:",
     "next": "catalog:",
+    "uploadthing": "^7.7.4",
     "zod": "catalog:"
   },
   "devDependencies": {
