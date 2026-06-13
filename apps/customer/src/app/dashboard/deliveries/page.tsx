@@ -50,13 +50,15 @@ function getStatusConfig(status: string) {
   );
 }
 
+const DELIVERY_SKELETONS = ["dl-a", "dl-b", "dl-c", "dl-d"] as const;
+
 function SkeletonLoading() {
   return (
     <div className="space-y-4">
       <Skeleton className="h-8 w-48" />
       <div className="grid gap-4 sm:grid-cols-2">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton className="h-32 w-full" key={`skel-${i}`} />
+        {DELIVERY_SKELETONS.map((key) => (
+          <Skeleton className="h-32 w-full" key={key} />
         ))}
       </div>
     </div>

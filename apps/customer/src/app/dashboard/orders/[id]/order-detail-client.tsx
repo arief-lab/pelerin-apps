@@ -60,6 +60,26 @@ interface AssignDriverSectionProps {
   selectedDriverId: string;
 }
 
+function StatusBadge({ status }: { status: string }) {
+  const classes: Record<string, string> = {
+    pending: "bg-amber-100 text-amber-700",
+    picked_up: "bg-blue-100 text-blue-700",
+    delivered: "bg-emerald-100 text-emerald-700",
+    cancelled: "bg-red-100 text-red-700",
+  };
+
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center rounded-full px-2.5 py-0.5 font-medium text-xs",
+        classes[status] ?? "bg-gray-100 text-gray-700"
+      )}
+    >
+      {status.replace("_", " ")}
+    </span>
+  );
+}
+
 function AssignDriverSection({
   isPending: orderIsPending,
   drivers,
@@ -262,60 +282,48 @@ export default function OrderDetailClient({ orderId }: OrderDetailClientProps) {
         Back to Orders
       </Link>
 
-      {/* Header */}
-      <div>
-        <div className="flex items-center gap-2">
-          <h1 className="font-bold text-2xl tracking-tight">
+      {/* Order info */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-sm">
             Order #{order.id.slice(0, 8)}
-          </h1>
-          <span
-            className={cn(
-              "inline-flex items-center rounded-full px-2.5 py-0.5 font-medium text-xs",
-              order.status === "pending" && "bg-amber-100 text-amber-700",
-              order.status === "picked_up" && "bg-blue-100 text-blue-700",
-              order.status === "delivered" && "bg-emerald-100 text-emerald-700",
-              order.status === "cancelled" && "bg-red-100 text-red-700"
-            )}
-          >
-            {order.status.replace("_", " ")}
-          </span>
-          {delivery?.status && delivery.status !== order.status && (
-            <span
-              className={cn(
-                "inline-flex items-center rounded-full px-2.5 py-0.5 font-medium text-xs",
-                delivery.status === "assigned" && "bg-blue-100 text-blue-700"
-              )}
-            >
-              delivery: {delivery.status}
-            </span>
+            <StatusBadge status={order.status} />
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="grid gap-2 text-sm">
+          <div className="flex justify-between">
+            <span className="text-muted-foreground">Created</span>
+            <span>{new Date(order.createdAt).toLocaleString()}</span>
+          </div>
+          {order.updatedAt && (
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Updated</span>
+              <span>{new Date(order.updatedAt).toLocaleString()}</span>
+            </div>
           )}
-        </div>
-        <p className="text-muted-foreground text-sm">
-          Created {new Date(order.createdAt).toLocaleString()}
-        </p>
-      </div>
+        </CardContent>
+      </Card>
 
       {/* Addresses */}
       <div className="grid gap-4 sm:grid-cols-2">
         <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-muted-foreground text-sm">
-              Pickup Address
-            </CardTitle>
+          <CardHeader>
+            <CardTitle className="text-sm">Pickup</CardTitle>
           </CardHeader>
           <CardContent>
-            <p>{order.pickupAddress}</p>
+            <p className="text-muted-foreground text-sm">
+              {order.pickupAddress}
+            </p>
           </CardContent>
         </Card>
-
         <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-muted-foreground text-sm">
-              Delivery Address
-            </CardTitle>
+          <CardHeader>
+            <CardTitle className="text-sm">Delivery</CardTitle>
           </CardHeader>
           <CardContent>
-            <p>{order.deliveryAddress}</p>
+            <p className="text-muted-foreground text-sm">
+              {order.deliveryAddress}
+            </p>
           </CardContent>
         </Card>
       </div>

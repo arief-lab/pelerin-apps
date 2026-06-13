@@ -19,6 +19,7 @@ import {
   Upload,
   X,
 } from "lucide-react";
+import Image from "next/image";
 import { useCallback, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -139,11 +140,13 @@ export default function ImageUploader({
         {currentUrl && !selectedFile && (
           <div className="space-y-3">
             <div className="group relative overflow-hidden rounded-lg border">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <Image
                 alt={label}
                 className="h-40 w-full object-cover transition-transform group-hover:scale-105"
+                height={320}
                 src={currentUrl}
+                unoptimized
+                width={640}
               />
               <div className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors group-hover:bg-black/20">
                 <span className="rounded-md bg-background/90 px-3 py-1 text-foreground text-xs opacity-0 shadow-sm transition-opacity group-hover:opacity-100">
@@ -168,16 +171,10 @@ export default function ImageUploader({
         {/* Upload area */}
         <div className="space-y-3">
           {!selectedFile && (
-            <div
-              className="flex cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-muted-foreground/25 border-dashed p-6 transition-colors hover:border-muted-foreground/50"
+            <button
+              className="flex w-full cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-muted-foreground/25 border-dashed p-6 transition-colors hover:border-muted-foreground/50"
               onClick={() => fileInputRef.current?.click()}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  fileInputRef.current?.click();
-                }
-              }}
-              role="button"
-              tabIndex={0}
+              type="button"
             >
               <Upload className="h-6 w-6 text-muted-foreground/50" />
               <p className="font-medium text-muted-foreground text-sm">
@@ -186,7 +183,7 @@ export default function ImageUploader({
               <p className="text-muted-foreground text-xs">
                 JPEG, PNG, or WebP &middot; max 8MB
               </p>
-            </div>
+            </button>
           )}
 
           <input
@@ -201,11 +198,13 @@ export default function ImageUploader({
           {selectedFile && previewUrl && (
             <div className="space-y-3">
               <div className="relative overflow-hidden rounded-lg border">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <Image
                   alt={`New ${label.toLowerCase()} preview`}
                   className="h-40 w-full object-cover"
+                  height={320}
                   src={previewUrl}
+                  unoptimized
+                  width={640}
                 />
                 {isUploading && (
                   <div className="absolute inset-0 flex items-center justify-center bg-background/60">

@@ -4,6 +4,7 @@ import { Button } from "@pèlerin-apps/ui/components/button";
 import { Skeleton } from "@pèlerin-apps/ui/components/skeleton";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Minus, Plus, ShoppingBag } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -15,10 +16,7 @@ interface ProductDetailProps {
   subdomainSlug: string | null;
 }
 
-export default function ProductDetail({
-  productId,
-  subdomainSlug,
-}: ProductDetailProps) {
+export default function ProductDetail({ productId }: ProductDetailProps) {
   const router = useRouter();
   const cartItems = useCartStore((s) => s.items);
   const addToCart = useCartStore((s) => s.addItem);
@@ -26,6 +24,7 @@ export default function ProductDetail({
   const removeFromCart = useCartStore((s) => s.removeItem);
 
   const catalogQuery = useQuery(orpc.storefront.getCatalog.queryOptions());
+  const configQuery = useQuery(orpc.storefront.getConfig.queryOptions());
   const items = catalogQuery.data?.items ?? [];
   const product = items.find((i) => i.id === productId);
 
@@ -61,7 +60,6 @@ export default function ProductDetail({
   const cartItem = cartItems.find((i) => i.inventoryItemId === product.id);
   const inCartQty = cartItem?.quantity ?? 0;
 
-  const configQuery = useQuery(orpc.storefront.getConfig.queryOptions());
   const brandColor = configQuery.data?.brandColor ?? "#000000";
 
   return (
@@ -79,10 +77,13 @@ export default function ProductDetail({
         {/* Image */}
         <div className="aspect-square overflow-hidden rounded-xl bg-muted">
           {product.imageUrl ? (
-            <img
+            <Image
               alt={product.name}
               className="h-full w-full object-cover"
+              height={400}
               src={product.imageUrl}
+              unoptimized
+              width={400}
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center">

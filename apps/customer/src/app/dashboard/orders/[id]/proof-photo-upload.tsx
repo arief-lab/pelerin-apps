@@ -12,6 +12,7 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { generateReactHelpers } from "@uploadthing/react";
 import { Camera, CheckCircle2, Loader2, Upload, X } from "lucide-react";
+import Image from "next/image";
 import { useCallback, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -142,6 +143,19 @@ export default function ProofPhotoUpload({
 
   const isBusy = uploadState === "uploading" || uploadState === "saving";
 
+  function getButtonLabel() {
+    switch (uploadState) {
+      case "uploading":
+        return "Uploading…";
+      case "saving":
+        return "Saving…";
+      case "error":
+        return "Retry Upload";
+      default:
+        return "Upload Photo";
+    }
+  }
+
   return (
     <Card>
       <CardHeader>
@@ -160,11 +174,13 @@ export default function ProofPhotoUpload({
               rel="noopener noreferrer"
               target="_blank"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <Image
                 alt="Proof of delivery"
                 className="h-48 w-full object-cover transition-transform group-hover:scale-105"
+                height={400}
                 src={existingPhotoUrl}
+                unoptimized
+                width={800}
               />
               <div className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors group-hover:bg-black/20">
                 <span className="rounded-md bg-background/90 px-3 py-1 text-foreground text-xs opacity-0 shadow-sm transition-opacity group-hover:opacity-100">
@@ -186,16 +202,10 @@ export default function ProofPhotoUpload({
           <>
             {/* Drag/drop or file input area */}
             {!selectedFile && (
-              <div
-                className="flex cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-muted-foreground/25 border-dashed p-8 transition-colors hover:border-muted-foreground/50"
+              <button
+                className="flex w-full cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-muted-foreground/25 border-dashed p-8 transition-colors hover:border-muted-foreground/50"
                 onClick={() => fileInputRef.current?.click()}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    fileInputRef.current?.click();
-                  }
-                }}
-                role="button"
-                tabIndex={0}
+                type="button"
               >
                 <Upload className="h-8 w-8 text-muted-foreground/50" />
                 <p className="font-medium text-muted-foreground text-sm">
@@ -204,7 +214,7 @@ export default function ProofPhotoUpload({
                 <p className="text-muted-foreground text-xs">
                   JPEG or PNG, max 4MB
                 </p>
-              </div>
+              </button>
             )}
 
             {/* Hidden file input */}
@@ -220,11 +230,13 @@ export default function ProofPhotoUpload({
             {selectedFile && previewUrl && (
               <div className="space-y-3">
                 <div className="relative overflow-hidden rounded-lg border">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <Image
                     alt="Selected photo preview"
                     className="h-48 w-full object-cover"
+                    height={400}
                     src={previewUrl}
+                    unoptimized
+                    width={800}
                   />
                   {uploadState === "success" && (
                     <div className="absolute inset-0 flex items-center justify-center bg-emerald-500/20">
@@ -262,13 +274,7 @@ export default function ProofPhotoUpload({
                     {isBusy && (
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     )}
-                    {uploadState === "uploading"
-                      ? "Uploading…"
-                      : uploadState === "saving"
-                        ? "Saving…"
-                        : uploadState === "error"
-                          ? "Retry Upload"
-                          : "Upload Photo"}
+                    {getButtonLabel()}
                   </Button>
                 )}
 

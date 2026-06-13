@@ -80,6 +80,109 @@ export default function DashboardOverview({
 
   const recentOrders = orders.slice(0, 5);
 
+  const ORDER_SKELETONS = ["oa", "ob", "oc"] as const;
+
+  function renderStatValue(stat: (typeof stats)[number]) {
+    const isError =
+      (stat.label === "Pending Orders" && ordersError) ||
+      (stat.label === "Active Drivers" && driversError) ||
+      (stat.label === "Inventory Items" && inventoryError);
+
+    if (isLoadingOrders || isLoadingDrivers || isLoadingInventory) {
+      return <Skeleton className="h-8 w-20" />;
+    }
+
+    if (isError) {
+      return <p className="text-destructive text-sm">Failed to load</p>;
+    }
+
+    return <p className="font-bold text-2xl">{stat.value}</p>;
+  }
+
+  function renderRecentOrders() {
+    if (ordersError) {
+      return (
+        <Card>
+          <CardContent className="flex flex-col items-center gap-3 py-8">
+            <AlertTriangle className="h-8 w-8 text-destructive" />
+            <p className="text-center text-muted-foreground text-sm">
+              {ordersQuery.error?.message ?? "Failed to load orders."}
+            </p>
+            <Button onClick={() => ordersQuery.refetch()} variant="outline">
+              Retry
+            </Button>
+          </CardContent>
+        </Card>
+      );
+    }
+
+    if (ordersQuery.isPending) {
+      return (
+        <div className="space-y-2">
+          {ORDER_SKELETONS.map((key) => (
+            <Skeleton className="h-16 w-full" key={key} />
+          ))}
+        </div>
+      );
+    }
+
+    if (recentOrders.length === 0) {
+      return (
+        <Card>
+          <CardContent className="flex flex-col items-center gap-2 py-8">
+            <Boxes className="h-8 w-8 text-muted-foreground" />
+            <p className="text-muted-foreground text-sm">
+              No orders yet. Create your first order to get started.
+            </p>
+            <Link href={"/orders/new" as never}>
+              <Button size="sm" variant="outline">
+                Create Order
+              </Button>
+            </Link>
+          </CardContent>
+        </Card>
+      );
+    }
+
+    return (
+      <div className="space-y-2">
+        {recentOrders.map((order) => (
+          <Link
+            className="block rounded-lg border p-4 transition-colors hover:bg-accent"
+            href={`/dashboard/orders/${order.id}` as never}
+            key={order.id}
+          >
+            <div className="flex items-center justify-between">
+              <div className="space-y-1">
+                <p className="font-medium text-sm">{order.pickupAddress}</p>
+                <p className="text-muted-foreground text-xs">
+                  → {order.deliveryAddress}
+                </p>
+              </div>
+              <div className="flex items-center gap-3">
+                <span
+                  className={cn(
+                    "inline-flex items-center rounded-full px-2 py-0.5 font-medium text-xs",
+                    order.status === "pending" && "bg-amber-100 text-amber-700",
+                    order.status === "picked_up" && "bg-blue-100 text-blue-700",
+                    order.status === "delivered" &&
+                      "bg-emerald-100 text-emerald-700",
+                    order.status === "cancelled" && "bg-red-100 text-red-700"
+                  )}
+                >
+                  {order.status.replace("_", " ")}
+                </span>
+                <span className="text-muted-foreground text-xs">
+                  {new Date(order.createdAt).toLocaleDateString()}
+                </span>
+              </div>
+            </div>
+          </Link>
+        ))}
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-8">
       {/* Welcome header */}
@@ -94,34 +197,19 @@ export default function DashboardOverview({
 
       {/* Summary cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {stats.map((stat) => {
-          const isError =
-            (stat.label === "Pending Orders" && ordersError) ||
-            (stat.label === "Active Drivers" && driversError) ||
-            (stat.label === "Inventory Items" && inventoryError);
-
-          return (
-            <Card key={stat.label}>
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="font-medium text-muted-foreground text-sm">
-                  {stat.label}
-                </CardTitle>
-                <div className={cn("rounded-md p-2", stat.bg)}>
-                  <stat.icon className={cn("h-4 w-4", stat.color)} />
-                </div>
-              </CardHeader>
-              <CardContent>
-                {isLoadingOrders || isLoadingDrivers || isLoadingInventory ? (
-                  <Skeleton className="h-8 w-20" />
-                ) : isError ? (
-                  <p className="text-destructive text-sm">Failed to load</p>
-                ) : (
-                  <p className="font-bold text-2xl">{stat.value}</p>
-                )}
-              </CardContent>
-            </Card>
-          );
-        })}
+        {stats.map((stat) => (
+          <Card key={stat.label}>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="font-medium text-muted-foreground text-sm">
+                {stat.label}
+              </CardTitle>
+              <div className={cn("rounded-md p-2", stat.bg)}>
+                <stat.icon className={cn("h-4 w-4", stat.color)} />
+              </div>
+            </CardHeader>
+            <CardContent>{renderStatValue(stat)}</CardContent>
+          </Card>
+        ))}
       </div>
 
       {/* Quick actions */}
@@ -143,78 +231,7 @@ export default function DashboardOverview({
       {/* Recent orders */}
       <div>
         <h2 className="mb-3 font-semibold text-lg">Recent Orders</h2>
-        {ordersError ? (
-          <Card>
-            <CardContent className="flex flex-col items-center gap-3 py-8">
-              <AlertTriangle className="h-8 w-8 text-destructive" />
-              <p className="text-center text-muted-foreground text-sm">
-                {ordersQuery.error?.message ?? "Failed to load orders."}
-              </p>
-              <Button onClick={() => ordersQuery.refetch()} variant="outline">
-                Retry
-              </Button>
-            </CardContent>
-          </Card>
-        ) : ordersQuery.isPending ? (
-          <div className="space-y-2">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <Skeleton className="h-16 w-full" key={i} />
-            ))}
-          </div>
-        ) : recentOrders.length === 0 ? (
-          <Card>
-            <CardContent className="flex flex-col items-center gap-2 py-8">
-              <Boxes className="h-8 w-8 text-muted-foreground" />
-              <p className="text-muted-foreground text-sm">
-                No orders yet. Create your first order to get started.
-              </p>
-              <Link href={"/orders/new" as never}>
-                <Button size="sm" variant="outline">
-                  Create Order
-                </Button>
-              </Link>
-            </CardContent>
-          </Card>
-        ) : (
-          <div className="space-y-2">
-            {recentOrders.map((order) => (
-              <Link
-                className="block rounded-lg border p-4 transition-colors hover:bg-accent"
-                href={`/dashboard/orders/${order.id}` as never}
-                key={order.id}
-              >
-                <div className="flex items-center justify-between">
-                  <div className="space-y-1">
-                    <p className="font-medium text-sm">{order.pickupAddress}</p>
-                    <p className="text-muted-foreground text-xs">
-                      → {order.deliveryAddress}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span
-                      className={cn(
-                        "inline-flex items-center rounded-full px-2 py-0.5 font-medium text-xs",
-                        order.status === "pending" &&
-                          "bg-amber-100 text-amber-700",
-                        order.status === "picked_up" &&
-                          "bg-blue-100 text-blue-700",
-                        order.status === "delivered" &&
-                          "bg-emerald-100 text-emerald-700",
-                        order.status === "cancelled" &&
-                          "bg-red-100 text-red-700"
-                      )}
-                    >
-                      {order.status.replace("_", " ")}
-                    </span>
-                    <span className="text-muted-foreground text-xs">
-                      {new Date(order.createdAt).toLocaleDateString()}
-                    </span>
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-        )}
+        {renderRecentOrders()}
       </div>
     </div>
   );
