@@ -52,7 +52,11 @@ export const deliveryRouter = {
     const rows = await db.query.delivery.findMany({
       where: eq(delivery.driverId, driverId),
       with: {
-        order: true,
+        order: {
+          with: {
+            customer: true,
+          },
+        },
       },
       orderBy: (delivery, { desc }) => desc(delivery.status),
     });
@@ -65,6 +69,7 @@ export const deliveryRouter = {
       proofPhotoUrl: d.proofPhotoUrl,
       orderStatus: d.order.status,
       orderId: d.order.id,
+      customerName: d.order.customer?.name ?? null,
       createdAt: d.order.createdAt,
     }));
   }),
