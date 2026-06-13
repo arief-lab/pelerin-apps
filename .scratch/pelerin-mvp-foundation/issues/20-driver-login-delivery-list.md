@@ -1,6 +1,6 @@
 # 20 — Driver Login + Assigned Deliveries List (PWA)
 
-> Status: `ready-for-agent`
+> Status: done
 
 ## Parent
 

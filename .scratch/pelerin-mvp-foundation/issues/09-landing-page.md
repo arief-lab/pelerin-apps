@@ -1,6 +1,6 @@
 # 09 — Landing Page
 
-> Status: `in-progress`
+> Status: done
 
 ## Parent
 

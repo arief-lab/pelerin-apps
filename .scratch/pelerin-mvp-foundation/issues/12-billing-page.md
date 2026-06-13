@@ -1,6 +1,6 @@
 # 12 — Billing Page (Stub)
 
-> Status: `ready-for-agent`
+> Status: done
 
 ## Parent
 

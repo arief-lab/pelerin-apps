@@ -1,6 +1,6 @@
 # 11 — Fake Payments Provider
 
-> Status: `in-progress`
+> Status: done
 
 ## Parent
 

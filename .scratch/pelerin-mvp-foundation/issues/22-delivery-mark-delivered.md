@@ -1,6 +1,6 @@
 # 22 — Delivery Execution: Mark Delivered
 
-> Status: `ready-for-agent`
+> Status: done
 
 ## Parent
 

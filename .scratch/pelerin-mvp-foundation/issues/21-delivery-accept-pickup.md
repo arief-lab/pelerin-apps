@@ -1,6 +1,6 @@
 # 21 — Delivery Execution: Accept + Pickup
 
-> Status: `ready-for-agent`
+> Status: done
 
 ## Parent
 
