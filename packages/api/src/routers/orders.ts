@@ -62,6 +62,7 @@ export const orderRouter = {
       });
 
       // The record was just inserted in the transaction above
+      // biome-ignore lint/style/noNonNullAssertion: Record was just inserted in the transaction above
       return created!;
     }),
 
@@ -155,6 +156,7 @@ export const orderRouter = {
 
       return {
         status: "assigned" as const,
+        // biome-ignore lint/style/noNonNullAssertion: Delivery was just updated in the statement above
         delivery: updated!,
       };
     }),

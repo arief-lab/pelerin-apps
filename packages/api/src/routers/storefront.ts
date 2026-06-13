@@ -58,6 +58,91 @@ async function resolveConfig(
   };
 }
 
+async function updateExistingConfig(
+  configId: string,
+  input: {
+    bannerUrl?: string | undefined;
+    brandColor?: string | undefined;
+    brandName?: string | undefined;
+    isActive?: boolean | undefined;
+    logoUrl?: string | undefined;
+  }
+) {
+  const updateData: {
+    bannerUrl?: string | null;
+    brandColor?: string;
+    brandName?: string;
+    isActive?: boolean;
+    logoUrl?: string | null;
+  } = {};
+
+  if (input.bannerUrl !== undefined) {
+    updateData.bannerUrl = input.bannerUrl || null;
+  }
+  if (input.brandName !== undefined) {
+    updateData.brandName = input.brandName;
+  }
+  if (input.brandColor !== undefined) {
+    updateData.brandColor = input.brandColor;
+  }
+  if (input.logoUrl !== undefined) {
+    updateData.logoUrl = input.logoUrl || null;
+  }
+  if (input.isActive !== undefined) {
+    updateData.isActive = input.isActive;
+  }
+
+  if (Object.keys(updateData).length > 0) {
+    await db
+      .update(storefrontConfig)
+      .set(updateData)
+      .where(eq(storefrontConfig.id, configId));
+  }
+
+  const updated = await db.query.storefrontConfig.findFirst({
+    where: eq(storefrontConfig.id, configId),
+  });
+
+  return {
+    bannerUrl: updated?.bannerUrl,
+    brandColor: updated?.brandColor,
+    brandName: updated?.brandName,
+    isActive: updated?.isActive,
+    logoUrl: updated?.logoUrl,
+  };
+}
+
+async function insertNewConfig(
+  customerId: string,
+  customerName: string,
+  input: {
+    bannerUrl?: string | undefined;
+    brandColor?: string | undefined;
+    brandName?: string | undefined;
+    isActive?: boolean | undefined;
+    logoUrl?: string | undefined;
+  }
+) {
+  const id = crypto.randomUUID();
+  await db.insert(storefrontConfig).values({
+    id,
+    customerId,
+    bannerUrl: input.bannerUrl || null,
+    brandName: input.brandName ?? customerName,
+    brandColor: input.brandColor ?? "#000000",
+    logoUrl: input.logoUrl || null,
+    isActive: input.isActive ?? true,
+  });
+
+  return {
+    bannerUrl: input.bannerUrl || null,
+    brandColor: input.brandColor ?? "#000000",
+    brandName: input.brandName ?? customerName,
+    isActive: input.isActive ?? true,
+    logoUrl: input.logoUrl || null,
+  };
+}
+
 export const storefrontRouter = {
   getCatalog: publicProcedure.handler(async ({ context }) => {
     const customer = context.subdomainCustomer;
@@ -164,68 +249,10 @@ export const storefrontRouter = {
       });
 
       if (existing) {
-        const updateData: {
-          bannerUrl?: string | null;
-          brandColor?: string;
-          brandName?: string;
-          isActive?: boolean;
-          logoUrl?: string | null;
-        } = {};
-        if (input.bannerUrl !== undefined) {
-          updateData.bannerUrl = input.bannerUrl || null;
-        }
-        if (input.brandName !== undefined) {
-          updateData.brandName = input.brandName;
-        }
-        if (input.brandColor !== undefined) {
-          updateData.brandColor = input.brandColor;
-        }
-        if (input.logoUrl !== undefined) {
-          updateData.logoUrl = input.logoUrl || null;
-        }
-        if (input.isActive !== undefined) {
-          updateData.isActive = input.isActive;
-        }
-
-        if (Object.keys(updateData).length > 0) {
-          await db
-            .update(storefrontConfig)
-            .set(updateData)
-            .where(eq(storefrontConfig.id, existing.id));
-        }
-
-        const updated = await db.query.storefrontConfig.findFirst({
-          where: eq(storefrontConfig.id, existing.id),
-        });
-
-        return {
-          bannerUrl: updated?.bannerUrl,
-          brandColor: updated?.brandColor,
-          brandName: updated?.brandName,
-          isActive: updated?.isActive,
-          logoUrl: updated?.logoUrl,
-        };
+        return updateExistingConfig(existing.id, input);
       }
 
-      // Insert new config
-      const id = crypto.randomUUID();
-      await db.insert(storefrontConfig).values({
-        id,
-        customerId: context.customer.id,
-        bannerUrl: input.bannerUrl || null,
-        brandName: input.brandName ?? context.customer.name,
-        brandColor: input.brandColor ?? "#000000",
-        logoUrl: input.logoUrl || null,
-        isActive: input.isActive ?? true,
-      });
-
-      return {
-        bannerUrl: input.bannerUrl || null,
-        brandColor: input.brandColor ?? "#000000",
-        brandName: input.brandName ?? context.customer.name,
-        isActive: input.isActive ?? true,
-        logoUrl: input.logoUrl || null,
-      };
+      return insertNewConfig(context.customer.id, context.customer.name, input);
     }),
 
   placeOrder: publicProcedure
@@ -272,6 +299,7 @@ export const storefrontRouter = {
       // Build line items with resolved names and prices
       const itemMap = new Map(foundItems.map((i) => [i.id, i]));
       const lineItems = input.items.map((cartItem) => {
+        // biome-ignore lint/style/noNonNullAssertion: Item is guaranteed to exist since we validated all items above
         const item = itemMap.get(cartItem.inventoryItemId)!;
         return {
           inventoryItemId: item.id,

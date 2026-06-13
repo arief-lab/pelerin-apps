@@ -55,6 +55,7 @@ export const inventoryRouter = {
         where: (inventoryItem, { eq }) => eq(inventoryItem.id, id),
       });
 
+      // biome-ignore lint/style/noNonNullAssertion: Record was just inserted in the statement above
       return created!;
     }),
 

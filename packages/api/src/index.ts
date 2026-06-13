@@ -6,7 +6,7 @@ export const o = os.$context<Context>();
 
 export const publicProcedure = o;
 
-const requireAuth = o.middleware(async ({ context, next }) => {
+const requireAuth = o.middleware(({ context, next }) => {
   if (!context.session?.user) {
     throw new ORPCError("UNAUTHORIZED");
   }
@@ -19,7 +19,7 @@ const requireAuth = o.middleware(async ({ context, next }) => {
 
 export const protectedProcedure = publicProcedure.use(requireAuth);
 
-const requireCustomer = o.middleware(async ({ context, next }) => {
+const requireCustomer = o.middleware(({ context, next }) => {
   if (!context.customer) {
     throw new ORPCError("UNAUTHORIZED", {
       message: "This procedure requires a Customer context",
@@ -35,7 +35,7 @@ const requireCustomer = o.middleware(async ({ context, next }) => {
 export const customerProcedure = protectedProcedure.use(requireCustomer);
 
 const requireRole = (...roles: string[]) =>
-  o.middleware(async ({ context, next }) => {
+  o.middleware(({ context, next }) => {
     if (!context.role) {
       throw new ORPCError("FORBIDDEN");
     }
