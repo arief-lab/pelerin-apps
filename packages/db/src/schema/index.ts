@@ -5,4 +5,5 @@ export * from "./delivery";
 export * from "./driver_invite";
 export * from "./inventory_item";
 export * from "./order";
+export * from "./push_subscription";
 export * from "./storefront_config";

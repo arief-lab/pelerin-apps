@@ -13,6 +13,14 @@ export const env = createEnv({
       .default("development"),
     UPLOADTHING_SECRET: z.string().min(1),
     UPLOADTHING_APP_ID: z.string().min(1),
+    VAPID_PUBLIC_KEY: z.string().min(1),
+    VAPID_PRIVATE_KEY: z.string().min(1),
+    VAPID_SUBJECT: z
+      .string()
+      .min(
+        1,
+        "VAPID_SUBJECT is required. Use mailto:admin@example.com or https://..."
+      ),
   },
   runtimeEnv: process.env,
   emptyStringAsUndefined: true,

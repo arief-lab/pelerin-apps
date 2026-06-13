@@ -15,24 +15,28 @@
     "test": "bun test"
   },
   "dependencies": {
+    "@betternotify/core": "^1.0.0-beta.9",
+    "@betternotify/push": "^1.0.0-beta.4",
     "@orpc/client": "catalog:",
     "@orpc/openapi": "catalog:",
     "@orpc/server": "catalog:",
     "@orpc/zod": "catalog:",
     "@pèlerin-apps/auth": "workspace:*",
     "@pèlerin-apps/db": "workspace:*",
-    "better-auth": "catalog:",
     "@pèlerin-apps/env": "workspace:*",
     "@types/pg": "^8.16.0",
+    "better-auth": "catalog:",
     "dotenv": "catalog:",
     "drizzle-orm": "catalog:",
     "evlog": "^2.19.1",
     "next": "catalog:",
     "uploadthing": "^7.7.4",
+    "web-push": "^3.6.7",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@pèlerin-apps/config": "workspace:*",
+    "@types/web-push": "^3.6.4",
     "typescript": "catalog:"
   }
 }
