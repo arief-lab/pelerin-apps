@@ -2,6 +2,8 @@ import { auth } from "@pèlerin-apps/auth";
 import { customer, db, user } from "@pèlerin-apps/db";
 import { eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
+import type { PaymentProvider } from "./payments";
+import { FakePaymentProvider } from "./payments";
 
 export async function createContext(req: NextRequest) {
   const session = await auth.api.getSession({
@@ -29,6 +31,7 @@ export async function createContext(req: NextRequest) {
     role: (userRow?.role ?? null) as string | null,
     subdomainCustomer,
     subdomainSlug: subdomainSlug ?? null,
+    payments: new FakePaymentProvider() as PaymentProvider,
   };
 }
 
