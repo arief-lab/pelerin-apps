@@ -6,7 +6,7 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
 import "../index.css";
-import Header from "@/components/header";
+import Header from "@pèlerin-apps/ui/components/header";
 import Providers from "@/components/providers";
 import {
   type CustomerContextValue,

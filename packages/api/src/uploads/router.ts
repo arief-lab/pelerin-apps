@@ -1,6 +1,9 @@
 import { auth } from "@pèlerin-apps/auth";
 import { createUploadthing, type FileRouter } from "uploadthing/next";
 
+import { apiErrors } from "../lib/errors";
+import { log } from "../lib/evlog";
+
 const f = createUploadthing();
 
 export const uploadRouter: FileRouter = {
@@ -16,7 +19,7 @@ export const uploadRouter: FileRouter = {
       });
 
       if (!session?.user) {
-        throw new Error("Unauthorized: You must be logged in to upload files.");
+        throw apiErrors.UPLOAD_UNAUTHORIZED();
       }
 
       return {
@@ -25,7 +28,8 @@ export const uploadRouter: FileRouter = {
       };
     })
     .onUploadComplete(({ metadata, file }) => {
-      console.log(
+      log.info(
+        "upload",
         `Proof photo uploaded by ${metadata.userName} (${metadata.userId}): ${file.url}`
       );
     }),
@@ -42,7 +46,7 @@ export const uploadRouter: FileRouter = {
       });
 
       if (!session?.user) {
-        throw new Error("Unauthorized: You must be logged in to upload files.");
+        throw apiErrors.UPLOAD_UNAUTHORIZED();
       }
 
       return {
@@ -51,7 +55,8 @@ export const uploadRouter: FileRouter = {
       };
     })
     .onUploadComplete(({ metadata, file }) => {
-      console.log(
+      log.info(
+        "upload",
         `Storefront image uploaded by ${metadata.userName} (${metadata.userId}): ${file.url}`
       );
     }),

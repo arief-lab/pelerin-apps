@@ -1,12 +1,12 @@
 "use client";
 
+import { authClient } from "@pèlerin-apps/auth/auth-client";
 import { useQuery } from "@tanstack/react-query";
 import { PackageOpen } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
 import DeliveryCard from "@/components/delivery-card";
 import DriverShell from "@/components/driver-shell";
-import { authClient } from "@/lib/auth-client";
 import { orpc } from "@/utils/orpc";
 
 function DeliveryList() {

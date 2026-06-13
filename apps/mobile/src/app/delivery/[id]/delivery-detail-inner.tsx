@@ -1,5 +1,6 @@
 "use client";
 
+import { authClient } from "@pèlerin-apps/auth/auth-client";
 import { Button } from "@pèlerin-apps/ui/components/button";
 import { Skeleton } from "@pèlerin-apps/ui/components/skeleton";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -15,7 +16,6 @@ import { toast } from "sonner";
 import DeliveryMiniMap from "@/components/delivery-mini-map";
 import DeliveryNote from "@/components/delivery-note";
 import StatusTimeline from "@/components/status-timeline";
-import { authClient } from "@/lib/auth-client";
 import { orpc } from "@/utils/orpc";
 
 interface DeliveryDetailInnerProps {

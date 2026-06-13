@@ -14,11 +14,11 @@
 - **Delivery** — The physical fulfilment of an Order by a Driver: pickup → transit → drop-off.
 - **Inventory** — Goods that a Customer manages in their dashboard, available for Order.
 - **Revenue Log** — A Customer's record of financial activity from Orders and Deliveries.
-- **Proof of Delivery** — Photo or signature captured by a Driver at drop-off, stored as a file upload.
+- **Proof of Delivery** — Photo captured by a Driver at drop-off, stored as a file upload.
 
 ## Infrastructure
 
-- **Payments** — Stripe for production. MVP uses a stub/fake provider with the same interface.
+- **Payments** — Not yet integrated. A stub `billing` procedure returns an empty plan list.
 - **Maps** — Maplibre GL with free tile sources (OpenStreetMap). Real-time driver tracking on the Customer dashboard.
 - **File Storage** — UploadThing for proof-of-delivery photos and product images.
 - **Notifications** — Push notifications first (Web Push API for PWA). Email and SMS deferred.

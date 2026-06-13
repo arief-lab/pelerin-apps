@@ -1,5 +1,6 @@
 "use client";
 
+import { authClient } from "@pèlerin-apps/auth/auth-client";
 import { Button } from "@pèlerin-apps/ui/components/button";
 import { Input } from "@pèlerin-apps/ui/components/input";
 import { Label } from "@pèlerin-apps/ui/components/label";
@@ -7,8 +8,6 @@ import { useForm } from "@tanstack/react-form";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { z } from "zod";
-
-import { authClient } from "@/lib/auth-client";
 
 export default function LoginPage() {
   const router = useRouter();
