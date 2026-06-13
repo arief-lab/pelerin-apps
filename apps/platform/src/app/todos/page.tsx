@@ -11,7 +11,7 @@ import {
 import { Checkbox } from "@pèlerin-apps/ui/components/checkbox";
 import { Input } from "@pèlerin-apps/ui/components/input";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Loader2, Trash2 } from "lucide-react";
+import { AlertTriangle, Loader2, Trash2 } from "lucide-react";
 import { type FormEvent, useState } from "react";
 
 import { orpc } from "@/utils/orpc";
@@ -25,6 +25,20 @@ function renderTodoList(
     return (
       <div className="flex justify-center py-4">
         <Loader2 className="h-6 w-6 animate-spin" />
+      </div>
+    );
+  }
+
+  if (todos.isError) {
+    return (
+      <div className="flex flex-col items-center gap-4 py-12">
+        <AlertTriangle className="h-8 w-8 text-destructive" />
+        <p className="text-center text-muted-foreground text-sm">
+          {todos.error?.message ?? "Failed to load todos."}
+        </p>
+        <Button onClick={() => todos.refetch()} variant="outline">
+          Retry
+        </Button>
       </div>
     );
   }
