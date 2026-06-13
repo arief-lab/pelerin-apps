@@ -10,6 +10,7 @@
     }
   },
   "scripts": {
+    "check-types": "tsc --noEmit",
     "lint": "ultracite check"
   },
   "dependencies": {
