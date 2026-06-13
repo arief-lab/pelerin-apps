@@ -1,6 +1,9 @@
 "use client";
 
-import type { MapRef } from "@pèlerin-apps/ui/components/ui/map";
+import type {
+  MapRef,
+  MapStyleOption,
+} from "@pèlerin-apps/ui/components/ui/map";
 import {
   Map as MapComponent,
   MapControls,
@@ -15,8 +18,8 @@ import { useEffect, useRef } from "react";
 
 import { orpc } from "@/utils/orpc";
 
-const osmStyle = {
-  version: 8 as const,
+const osmStyle: MapStyleOption = {
+  version: 8,
   sources: {
     osm: {
       type: "raster",
@@ -112,7 +115,7 @@ export default function DeliveryTrackingMap({
       <MapComponent
         className="h-full w-full"
         ref={mapRef}
-        styles={{ light: osmStyle as any, dark: osmStyle as any }}
+        styles={{ light: osmStyle, dark: osmStyle }}
       >
         {/* Pickup pin - green */}
         <MapMarker latitude={data.pickupLat} longitude={data.pickupLng}>

@@ -30,7 +30,7 @@ export const inventoryRouter = {
           or(
             ilike(inventoryItem.name, `%${input.search}%`),
             ilike(inventoryItem.description, `%${input.search}%`)
-          )!
+          ) as SQL<unknown>
         );
       }
 
