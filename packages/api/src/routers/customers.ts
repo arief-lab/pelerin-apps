@@ -4,19 +4,15 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 
 import { platformProcedure, publicProcedure } from "../index";
-
-function generateSlug(name: string): string {
-  return name
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 63);
-}
+import { generateSlug } from "../slug";
 
 export const customerRouter = {
-  list: platformProcedure.handler(async () => []),
+  list: platformProcedure.handler(async () => {
+    const rows = await db.query.customer.findMany({
+      orderBy: (customer, { desc }) => desc(customer.createdAt),
+    });
+    return rows;
+  }),
 
   register: publicProcedure
     .input(

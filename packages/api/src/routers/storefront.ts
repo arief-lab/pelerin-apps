@@ -1,10 +1,11 @@
-import { db, delivery, inventoryItem, order, storefrontConfig } from "@pèlerin-apps/db";
-import { and, eq } from "drizzle-orm";
+import { customer, db, delivery, order, storefrontConfig } from "@pèlerin-apps/db";
+import { eq } from "drizzle-orm";
 import { z } from "zod";
 
-import { customerProcedure, publicProcedure } from "../index";
+import { customerProcedure, platformProcedure, publicProcedure } from "../index";
 
 interface ConfigResult {
+  bannerUrl: string | null;
   brandColor: string | null;
   brandName: string | null;
   isActive: boolean;
@@ -16,6 +17,7 @@ async function resolveConfig(
 ): Promise<ConfigResult> {
   if (!customer) {
     return {
+      bannerUrl: null,
       isActive: false,
       brandName: null,
       brandColor: null,
@@ -29,6 +31,7 @@ async function resolveConfig(
 
   if (!config) {
     return {
+      bannerUrl: null,
       isActive: true,
       brandName: customer.name,
       brandColor: "#000000",
@@ -37,6 +40,7 @@ async function resolveConfig(
   }
 
   return {
+    bannerUrl: config.bannerUrl,
     isActive: config.isActive,
     brandName: config.brandName,
     brandColor: config.brandColor,
@@ -75,12 +79,72 @@ export const storefrontRouter = {
     resolveConfig(context.customer)
   ),
 
+  /** Platform admin: get any customer's storefront config */
+  getConfigByCustomerId: platformProcedure
+    .input(z.object({ customerId: z.string().min(1) }))
+    .handler(async ({ input }) => {
+      const customerRow = await db.query.customer.findFirst({
+        columns: { id: true, name: true },
+        where: eq(customer.id, input.customerId),
+      }) as { id: string; name: string } | undefined;
+      return resolveConfig(customerRow ?? null);
+    }),
+
+  /** Platform admin: update any customer's storefront config */
+  updateConfigByCustomerId: platformProcedure
+    .input(
+      z.object({
+        customerId: z.string().min(1),
+        bannerUrl: z.string().url().optional().or(z.literal("")),
+        logoUrl: z.string().url().optional().or(z.literal("")),
+      })
+    )
+    .handler(async ({ input }) => {
+      const existing = await db.query.storefrontConfig.findFirst({
+        where: eq(storefrontConfig.customerId, input.customerId),
+      });
+
+      if (existing) {
+        const updateData: Record<string, string | boolean | null> = {};
+
+        if (input.bannerUrl !== undefined) {
+          updateData.bannerUrl = input.bannerUrl || null;
+        }
+        if (input.logoUrl !== undefined) {
+          updateData.logoUrl = input.logoUrl || null;
+        }
+
+        if (Object.keys(updateData).length > 0) {
+          await db
+            .update(storefrontConfig)
+            .set(updateData)
+            .where(eq(storefrontConfig.id, existing.id));
+        }
+
+        return { status: "saved" as const };
+      }
+
+      // Create new config
+      const id = crypto.randomUUID();
+      await db.insert(storefrontConfig).values({
+        id,
+        customerId: input.customerId,
+        brandName: "",
+        bannerUrl: input.bannerUrl || null,
+        logoUrl: input.logoUrl || null,
+        isActive: true,
+      });
+
+      return { status: "saved" as const };
+    }),
+
   updateConfig: customerProcedure
     .input(
       z.object({
         brandName: z.string().min(1).optional(),
         brandColor: z.string().min(1).optional(),
         logoUrl: z.string().url().optional().or(z.literal("")),
+        bannerUrl: z.string().url().optional().or(z.literal("")),
         isActive: z.boolean().optional(),
       })
     )
@@ -91,11 +155,15 @@ export const storefrontRouter = {
 
       if (existing) {
         const updateData: {
+          bannerUrl?: string | null;
           brandColor?: string;
           brandName?: string;
           isActive?: boolean;
           logoUrl?: string | null;
         } = {};
+        if (input.bannerUrl !== undefined) {
+          updateData.bannerUrl = input.bannerUrl || null;
+        }
         if (input.brandName !== undefined) {
           updateData.brandName = input.brandName;
         }
@@ -121,6 +189,7 @@ export const storefrontRouter = {
         });
 
         return {
+          bannerUrl: updated?.bannerUrl,
           brandColor: updated?.brandColor,
           brandName: updated?.brandName,
           isActive: updated?.isActive,
@@ -133,6 +202,7 @@ export const storefrontRouter = {
       await db.insert(storefrontConfig).values({
         id,
         customerId: context.customer.id,
+        bannerUrl: input.bannerUrl || null,
         brandName: input.brandName ?? context.customer.name,
         brandColor: input.brandColor ?? "#000000",
         logoUrl: input.logoUrl || null,
@@ -140,6 +210,7 @@ export const storefrontRouter = {
       });
 
       return {
+        bannerUrl: input.bannerUrl || null,
         brandColor: input.brandColor ?? "#000000",
         brandName: input.brandName ?? context.customer.name,
         isActive: input.isActive ?? true,
@@ -156,11 +227,11 @@ export const storefrontRouter = {
             z.object({
               inventoryItemId: z.string().min(1),
               quantity: z.number().int().min(1),
-            }),
+            })
           )
           .min(1, "Cart is empty"),
         notes: z.string().optional(),
-      }),
+      })
     )
     .handler(async ({ context, input }) => {
       const customer = context.subdomainCustomer;
@@ -172,10 +243,7 @@ export const storefrontRouter = {
       const itemIds = input.items.map((i) => i.inventoryItemId);
       const foundItems = await db.query.inventoryItem.findMany({
         where: (item, { inArray, and, eq }) =>
-          and(
-            inArray(item.id, itemIds),
-            eq(item.customerId, customer.id),
-          ),
+          and(inArray(item.id, itemIds), eq(item.customerId, customer.id)),
       });
 
       if (foundItems.length !== itemIds.length) {
@@ -185,7 +253,10 @@ export const storefrontRouter = {
       // Check all items are available
       const unavailableItem = foundItems.find((i) => !i.available);
       if (unavailableItem) {
-        return { status: "item_unavailable" as const, itemName: unavailableItem.name };
+        return {
+          status: "item_unavailable" as const,
+          itemName: unavailableItem.name,
+        };
       }
 
       // Build line items with resolved names and prices

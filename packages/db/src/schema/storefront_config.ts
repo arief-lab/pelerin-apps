@@ -12,6 +12,7 @@ export const storefrontConfig = pgTable("storefront_config", {
   brandName: text("brand_name").notNull(),
   brandColor: text("brand_color").notNull().default("#000000"),
   logoUrl: text("logo_url"),
+  bannerUrl: text("banner_url"),
   isActive: boolean("is_active").notNull().default(true),
 });
 
