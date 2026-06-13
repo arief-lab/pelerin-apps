@@ -21,12 +21,17 @@ interface TodoItem {
 
 let nextId = 1;
 
-function renderTodosContent(
-  isLoading: boolean,
-  todos: TodoItem[],
-  onToggle: (id: number) => void,
-  onDelete: (id: number) => void
-) {
+function TodoList({
+  isLoading,
+  todos,
+  onToggle,
+  onDelete,
+}: {
+  isLoading: boolean;
+  todos: TodoItem[];
+  onToggle: (id: number) => void;
+  onDelete: (id: number) => void;
+}) {
   if (isLoading) {
     return (
       <div className="flex justify-center py-4">
@@ -42,36 +47,50 @@ function renderTodosContent(
   return (
     <ul className="space-y-2">
       {todos.map((todo) => (
-        <li
-          className="flex items-center justify-between rounded-md border p-2"
+        <TodoItemRow
           key={todo.id}
-        >
-          <div className="flex items-center space-x-2">
-            <Checkbox
-              checked={todo.completed}
-              id={`todo-${todo.id}`}
-              onCheckedChange={() => onToggle(todo.id)}
-            />
-            <label
-              className={
-                todo.completed ? "text-muted-foreground line-through" : ""
-              }
-              htmlFor={`todo-${todo.id}`}
-            >
-              {todo.text}
-            </label>
-          </div>
-          <Button
-            aria-label="Delete todo"
-            onClick={() => onDelete(todo.id)}
-            size="icon"
-            variant="ghost"
-          >
-            <Trash2 className="h-4 w-4" />
-          </Button>
-        </li>
+          onDelete={onDelete}
+          onToggle={onToggle}
+          todo={todo}
+        />
       ))}
     </ul>
+  );
+}
+
+function TodoItemRow({
+  todo,
+  onToggle,
+  onDelete,
+}: {
+  todo: TodoItem;
+  onToggle: (id: number) => void;
+  onDelete: (id: number) => void;
+}) {
+  return (
+    <li className="flex items-center justify-between rounded-md border p-2">
+      <div className="flex items-center space-x-2">
+        <Checkbox
+          checked={todo.completed}
+          id={`todo-${todo.id}`}
+          onCheckedChange={() => onToggle(todo.id)}
+        />
+        <label
+          className={todo.completed ? "text-muted-foreground line-through" : ""}
+          htmlFor={`todo-${todo.id}`}
+        >
+          {todo.text}
+        </label>
+      </div>
+      <Button
+        aria-label="Delete todo"
+        onClick={() => onDelete(todo.id)}
+        size="icon"
+        variant="ghost"
+      >
+        <Trash2 className="h-4 w-4" />
+      </Button>
+    </li>
   );
 }
 
@@ -130,7 +149,12 @@ export default function TodosPage() {
             </Button>
           </form>
 
-          {renderTodosContent(isLoading, todos, toggleTodo, deleteTodo)}
+          <TodoList
+            isLoading={isLoading}
+            onDelete={deleteTodo}
+            onToggle={toggleTodo}
+            todos={todos}
+          />
         </CardContent>
       </Card>
     </div>
