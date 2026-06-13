@@ -20,14 +20,28 @@ interface LineItem {
   quantity: number;
 }
 
-function renderInventoryContent(
-  inventoryQuery: ReturnType<typeof useQuery>,
-  inventory: Array<{ id: string; name: string; price: number }>,
-  selectedItems: Map<string, number>,
-  onAdd: (id: string) => void,
-  onRemove: (id: string) => void
-) {
-  if (inventoryQuery.isPending) {
+interface InventoryItem {
+  id: string;
+  name: string;
+  price: number;
+}
+
+interface InventorySelectorProps {
+  inventory: InventoryItem[];
+  isLoading: boolean;
+  onAdd: (id: string) => void;
+  onRemove: (id: string) => void;
+  selectedItems: Map<string, number>;
+}
+
+function InventorySelector({
+  isLoading,
+  inventory,
+  selectedItems,
+  onAdd,
+  onRemove,
+}: InventorySelectorProps) {
+  if (isLoading) {
     return <p className="text-muted-foreground text-xs">Loading inventory…</p>;
   }
 
@@ -219,13 +233,13 @@ export default function OrderForm({ onSubmit, isPending }: OrderFormProps) {
 
       <div className="space-y-2">
         <Label>Items</Label>
-        {renderInventoryContent(
-          inventoryQuery,
-          inventory,
-          selectedItems,
-          addItem,
-          removeItem
-        )}
+        <InventorySelector
+          inventory={inventory}
+          isLoading={inventoryQuery.isPending}
+          onAdd={addItem}
+          onRemove={removeItem}
+          selectedItems={selectedItems}
+        />
       </div>
 
       <form.Field name="notes">
