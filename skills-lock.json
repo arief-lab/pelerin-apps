@@ -12,6 +12,12 @@
       "skillPath": "better-auth/best-practices/SKILL.md",
       "computedHash": "a4c830509e85557b59339d8d93a4e243e9e59c686e7678854d39230e12c2a6dc"
     },
+    "better-notify": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/better-notify/SKILL.md",
+      "computedHash": "cba1eebe63be360027351bc885e3626424ec20a66f1193cdcb42240a822a365e"
+    },
     "building-native-ui": {
       "source": "expo/skills",
       "sourceType": "github",
@@ -113,6 +119,462 @@
       "sourceType": "github",
       "skillPath": "skills/.curated/nuqs/SKILL.md",
       "computedHash": "aa0d2b2d72da6839d34d7d30378d41cbaa5837cc21ba705c06f1f0df6b50151c"
+    },
+    "oRPC AI SDK Integration": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-ai-sdk/SKILL.md",
+      "computedHash": "bc25bba1b6ee6fe77ea264898d072202e43157764b5cbd8077bca588f0066e6c"
+    },
+    "oRPC Base64Url Helpers": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-base64url/SKILL.md",
+      "computedHash": "311ae4113794ef1561fa512537aed3966e421688d6a382987824262f24757fc5"
+    },
+    "oRPC Batch Requests Plugin": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-batch-requests/SKILL.md",
+      "computedHash": "beb3f7ba8d15fd7d8c5b19dd91922ba73065c57ad01b72e6a12ed7eb4cd3f2bd"
+    },
+    "oRPC Better Auth Integration": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-better-auth/SKILL.md",
+      "computedHash": "1d3c76c007b6be5ab8c2e2df1386cc9d20fefe451fbeae95601a872fe9e1c83c"
+    },
+    "oRPC Body Limit Plugin": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-body-limit/SKILL.md",
+      "computedHash": "0b2b412abbba09f178570335eac8c09c02ac4f65d35424994de49f72edcf9303"
+    },
+    "oRPC Bracket Notation": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-bracket-notation/SKILL.md",
+      "computedHash": "f17e6d9dc8621601858999f17f0aadbeecfc553700c61c35f67daa128729dd0a"
+    },
+    "oRPC Browser Adapter": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-browser-adapter/SKILL.md",
+      "computedHash": "9e0068ea5b8d34255d591a50c3f3a1c1d622bd099ad04ae9dceca27816150b29"
+    },
+    "oRPC Building Custom Plugins": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-building-custom-plugins/SKILL.md",
+      "computedHash": "e7b0f908b64fbce853e4b68e285af8a1d76b294dfd366ebf8aeef869e54837f1"
+    },
+    "oRPC CORS Plugin": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-cors/SKILL.md",
+      "computedHash": "4415084a162dd530072115afd7fc04e1346b0dcb8e35a02fd58e5b07760c1c93"
+    },
+    "oRPC Client Error Handling": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-client-error-handling/SKILL.md",
+      "computedHash": "0879a38516f4e22cfca95ce2de4d5e7d09e94ea8f7bfbd28687b2c57dd7e2b4a"
+    },
+    "oRPC Client Event Iterator": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-client-event-iterator/SKILL.md",
+      "computedHash": "8e6576c47389a291930b63024917bb7a02f4f83d78eb25809b0409a10c3b87cc"
+    },
+    "oRPC Client Retry Plugin": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-client-retry/SKILL.md",
+      "computedHash": "3286b79116bb641172a8c5c5b131a1c4e95b58eb10c32e968cf3bd0d4bf2a0ce"
+    },
+    "oRPC Client-Side Clients": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-client-side/SKILL.md",
+      "computedHash": "cc89a4593ae9b39aee6b7228810b632aad4b615c4a4811fd1a9cf940ae90c74b"
+    },
+    "oRPC Comparison": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-comparison/SKILL.md",
+      "computedHash": "0ea356d3f93d0663684dc22ef79ff4552d4e54fe4324297455c399867aeb8e66"
+    },
+    "oRPC Compression Plugin": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-compression/SKILL.md",
+      "computedHash": "f37107ca814ec7fb6e05dda51a5df76fff082d28625d7c93ae8d2ee09932e1da"
+    },
+    "oRPC Context": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-context/SKILL.md",
+      "computedHash": "f092e8248073aace3eebbc531bdc0523108de935949f6ef232021d9780ed0106"
+    },
+    "oRPC Cookie Helpers": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-cookie/SKILL.md",
+      "computedHash": "0f3987856c3a05a10a61ad1bb4d114d4b5a95e591dfa33994ef1c3ea9f8da472"
+    },
+    "oRPC Customizing Error Response": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-customizing-error-response/SKILL.md",
+      "computedHash": "1a55b3d80ae4a27839076bb6b077120ce3f251cf2fa5d3b33099deb0ba9ef18f"
+    },
+    "oRPC Dedupe Middleware": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-dedupe-middleware/SKILL.md",
+      "computedHash": "a07d9416c08df09fe7f95b46066e2a190be32e71dd6901a7b99a94a83a5b9012"
+    },
+    "oRPC Dedupe Requests Plugin": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-dedupe-requests/SKILL.md",
+      "computedHash": "fb6592782c727852fad1f70a96b95d4ccb521448c5dc8cc64b7e29a6ef690797"
+    },
+    "oRPC Define Contract": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-define-contract/SKILL.md",
+      "computedHash": "065e4c093d0787379145c70926bc557ecb2513f542eab912b057e300223f3119"
+    },
+    "oRPC Disabling Output Validation": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-disabling-output-validation/SKILL.md",
+      "computedHash": "6c26008746def14dc1caa46c76b0f641bc67ab357b55eca7d2bff509535a248e"
+    },
+    "oRPC Durable Iterator Integration": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-durable-iterator/SKILL.md",
+      "computedHash": "a8357ab7a3226f95b696c520f904d5840e3e094f0d041bd4508af270d3005a4e"
+    },
+    "oRPC DynamicLink": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-dynamic-link/SKILL.md",
+      "computedHash": "bafc887818ed322022baf7b55e4ea0ee2ca178e47c653a1c6513e0aa51da781f"
+    },
+    "oRPC Encryption Helpers": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-encryption/SKILL.md",
+      "computedHash": "5970b29f88f73a504828f76c4d6394b349ddf8cc0649dd551ecc2b72e436d553"
+    },
+    "oRPC Error Handling": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-error-handling/SKILL.md",
+      "computedHash": "b55f12e046b31ace1e3cd56cb50401ae85cfdec1d016ae53b236523ef5110c4c"
+    },
+    "oRPC Event Iterator (SSE)": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-event-iterator/SKILL.md",
+      "computedHash": "c15ffc5c7c85de799ee0b760c5a31e3828b29bde547bd63b463690933709b2bf"
+    },
+    "oRPC Exceeds Maximum Length Problem": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-max-length-problem/SKILL.md",
+      "computedHash": "ee8050df01ffba674798fd8c7974111a7ecca823c921efe03e469b3260a9a8f0"
+    },
+    "oRPC Extend Body Parser": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-extend-body-parser/SKILL.md",
+      "computedHash": "2bfcf8a14757bc7117b388599b14bbe0d624753099a846a00956e84c5a10aac0"
+    },
+    "oRPC File Upload/Download": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-file-upload-download/SKILL.md",
+      "computedHash": "987e0ab73be74b70cd4a0b5b5fc03defc09d675fa6059abc035d4f8425433a05"
+    },
+    "oRPC Form Data Helpers": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-form-data/SKILL.md",
+      "computedHash": "f1cf5035665a3c7708e9c47c7507543776c8a3f62c44f27c088bd1e745edee0c"
+    },
+    "oRPC Hibernation Plugin": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-hibernation/SKILL.md",
+      "computedHash": "915ebd6dec44aa95cd50fb8e115a4858f22f084e5ed68afb02f5bdfceabd7abe"
+    },
+    "oRPC Implement Contract": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-implement-contract/SKILL.md",
+      "computedHash": "51511bf417a0e91259f3d78df6b6b918687e5f6995aa18701b6c233004b6bcab"
+    },
+    "oRPC Input/Output Structure": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-input-output-structure/SKILL.md",
+      "computedHash": "901a7e026fbf5c135cb835822508112666666a07d77d297c8f39c35ae0b8cb2a"
+    },
+    "oRPC Message Port": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-message-port/SKILL.md",
+      "computedHash": "a57cd2a8206b250da80ec5a67f441fd7ed4624ddcc9c7e82ad2d47b87705f485"
+    },
+    "oRPC Metadata": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-metadata/SKILL.md",
+      "computedHash": "a3d5722dd91a14f91762e9c275a2ebe74d1722767e088f1fbc08ae65132be0a1"
+    },
+    "oRPC Middleware": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-middleware/SKILL.md",
+      "computedHash": "62af0c98ca57e35999c6472d343d6043f9dcaa0467e8cd6585f9627332e5ec55"
+    },
+    "oRPC Monorepo Setup": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-monorepo-setup/SKILL.md",
+      "computedHash": "493f72b9b5896ead6dcd8a87d2ae7cfce490e1fb6fae890d7ceb48e014e2aff4"
+    },
+    "oRPC Next.js Adapter": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-nextjs/SKILL.md",
+      "computedHash": "7a6091138530c4745d2bd7c375f22b43c8b454b02e8cf5efd006bb9a187a81ba"
+    },
+    "oRPC No Throw Literal": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-no-throw-literal/SKILL.md",
+      "computedHash": "a028e0c517af086e9ed6e0249a856b9d9c83810783ff9a70badf45b52fabd717"
+    },
+    "oRPC OpenAPI Error Handling": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-openapi-error-handling/SKILL.md",
+      "computedHash": "5e6b6699b8bfc346b0008c5325240a8176dfb42daf254a3f9fedfb959799c678"
+    },
+    "oRPC OpenAPI Getting Started": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-openapi-getting-started/SKILL.md",
+      "computedHash": "bb4adc903c8aaf2c3cc29d854eebd3f7d92affceb1c31c715e78df5054ab0d8b"
+    },
+    "oRPC OpenAPI Handler": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-openapi-handler/SKILL.md",
+      "computedHash": "674c715e0653865c69acde4c0e0771d34c815773331d47584e02de6f247d15ec"
+    },
+    "oRPC OpenAPI JSON Serializer": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-openapi-json-serializer/SKILL.md",
+      "computedHash": "0908e7b9f165e4414c70e9d40e56ad9217e4dbc13597358f2c6a47bf30f7d54c"
+    },
+    "oRPC OpenAPI Reference Plugin": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-openapi-reference/SKILL.md",
+      "computedHash": "ead3d00cb98fc505b2b19483aa8a5a6dc5cd9bc1a8cc0daf4ffcc6647b5d651e"
+    },
+    "oRPC OpenAPI Routing": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-openapi-routing/SKILL.md",
+      "computedHash": "6c2a0ace15aa9a1b68fe9e621f399db8e535cfecfc3aa04556010f2b68361f0d"
+    },
+    "oRPC OpenAPI Specification": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-openapi-specification/SKILL.md",
+      "computedHash": "88a09ccb55a68dae0add0ae35202b4379997550fba150f65be8c3e74a1c45dff"
+    },
+    "oRPC OpenAPI to Contract": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-openapi-to-contract/SKILL.md",
+      "computedHash": "337d94e441c493fe94fabfaac1528fb7fdbfed3d688c1c6bd9f885ecc0f5127c"
+    },
+    "oRPC OpenTelemetry Integration": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-opentelemetry/SKILL.md",
+      "computedHash": "05f01f99833a656166d318edced9e66b0549bf956c0c7ecb6376fe837e39a571"
+    },
+    "oRPC Optimize SSR": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-optimize-ssr/SKILL.md",
+      "computedHash": "3be1c2fcf04d47cc423722993411d24e13fe93770bb95a1481cbfa0ca8c72b1f"
+    },
+    "oRPC Procedure": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-procedure/SKILL.md",
+      "computedHash": "d80a5fdf4343d912ea8bbd36c945e34bf48137b2bf3b64900646db5019a37bd8"
+    },
+    "oRPC RPC Handler": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-rpc-handler/SKILL.md",
+      "computedHash": "f6cd1b66fd5c9a0820df2a1a3688cd8072bd3bb1e842d25d36bb5b1df0f35216"
+    },
+    "oRPC RPC JSON Serializer": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-rpc-json-serializer/SKILL.md",
+      "computedHash": "a2c52cb55884a19317685cde0a77e84d37cbda58badf20615f28df05c3ed7f81"
+    },
+    "oRPC RPC Protocol": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-rpc-protocol/SKILL.md",
+      "computedHash": "9c0c902cb04a696bb0358d2387a9506a4d7682aaa320104f6358099a9255768a"
+    },
+    "oRPC RPCLink": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-rpc-link/SKILL.md",
+      "computedHash": "2f67d4a96e46e4de794e9bc628d2b1f30b028de5c32c7b927eaeb8e82d23eb05"
+    },
+    "oRPC Rate Limit": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-ratelimit/SKILL.md",
+      "computedHash": "7ea9923ae6bbe8cd0004d1aae371b653457f08776428c13193d37998144c5d60"
+    },
+    "oRPC Request Headers Plugin": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-request-headers/SKILL.md",
+      "computedHash": "446e6517fb73837c13e07812dcee7f5ad0bdc02ea49846a3bb8dc7c95c58da8b"
+    },
+    "oRPC Request Validation Plugin": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-request-validation/SKILL.md",
+      "computedHash": "58e2cdab3e945d06fab32d515d54b00fe8480e3136aefe51d0708865617c30e5"
+    },
+    "oRPC Response Headers Plugin": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-response-headers/SKILL.md",
+      "computedHash": "ded0f453791f2a2298bea0152c7398526a5d06046beb7a6f4f380cd73ef4f214"
+    },
+    "oRPC Response Validation Plugin": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-response-validation/SKILL.md",
+      "computedHash": "d2af5c234bf8edc4b36a3e0abfd4578e0d6f6233973a82454779ffee35680145"
+    },
+    "oRPC Rethrow Handler Plugin": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-rethrow-handler/SKILL.md",
+      "computedHash": "0335c0e907d3dd7a2a2fa0e9cb7d0eb12aabd22448d04e4b49453a852cdc14fe"
+    },
+    "oRPC Router": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-router/SKILL.md",
+      "computedHash": "2111442d9d2e5f7ef77a2d279dab9e963a1bdf1533b3670d390f0d6d04aa7c2c"
+    },
+    "oRPC Router to Contract": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-router-to-contract/SKILL.md",
+      "computedHash": "1d69716366c4f5097578a2cf5c92ffbe9a7c0f655d2e57d2298a141691783205"
+    },
+    "oRPC Server Action": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-server-action/SKILL.md",
+      "computedHash": "9949c8e005bb4f10ff5247e93e74e4a6772d83f1e50f18835d7d0089a60e99e2"
+    },
+    "oRPC Server-Side Clients": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-server-side/SKILL.md",
+      "computedHash": "71a3bd450372db712677c73dd8302135c10439f3ca8226ef64c92be70994dc23"
+    },
+    "oRPC Signing Helpers": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-signing/SKILL.md",
+      "computedHash": "3c6307cb0103825cf27d151bf88bd8552dc55b290c02485e9e3abc3b78d4a0b3"
+    },
+    "oRPC Simple CSRF Protection Plugin": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-simple-csrf-protection/SKILL.md",
+      "computedHash": "98cf014c6b542ee2970dd33aca1407766bae184c496d909505480807064f53a8"
+    },
+    "oRPC Smart Coercion Plugin": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-smart-coercion/SKILL.md",
+      "computedHash": "38864ebc8a66929fd3a9c0c5d65987f8c407018d6a55d1c538c257bedc3fbd89"
+    },
+    "oRPC Strict GET Method Plugin": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-strict-get-method/SKILL.md",
+      "computedHash": "203a03b8ab98b1bc43948a3ab2262022bd7a18bbfd202d414ff52368d5b85f87"
+    },
+    "oRPC TanStack Query Basic": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-tanstack-query-basic/SKILL.md",
+      "computedHash": "ca474ac5433486d6bd927f6a880ee1f5d23b5b26be229f78aabd65d0ff798919"
+    },
+    "oRPC TanStack Query Integration": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-tanstack-query/SKILL.md",
+      "computedHash": "a1e695eb4f0fdb128a98acc349ebf47281a43a2ba9b8a0893a4646aed08609a7"
+    },
+    "oRPC Testing & Mocking": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-testing-mocking/SKILL.md",
+      "computedHash": "461457c5a82a2c13fc471c0d9408ee61f0723cca7ff44bed9c7290a35304fed1"
+    },
+    "oRPC Validation Errors": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-validation-errors/SKILL.md",
+      "computedHash": "7394394f459cdbf63164b9e6da60ec4db7cc51774f7e156bd093e072c44b7795"
+    },
+    "oRPC Web Workers Adapter": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-web-workers/SKILL.md",
+      "computedHash": "0cf01980bcb190655990afde7667c0aebdaffdc969f6a27431fdd3f8f1ed2e7a"
+    },
+    "oRPC Worker Threads Adapter": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-worker-threads/SKILL.md",
+      "computedHash": "e1ef7b7b047ad5b364e99940bfe5629f207dc0c7f8d22250cf9ccdbec1db4b83"
+    },
+    "oRPC Zod Smart Coercion": {
+      "source": "ali-master/skills",
+      "sourceType": "github",
+      "skillPath": "skills/orpc-zod-smart-coercion/SKILL.md",
+      "computedHash": "5116f859cbb6f5a4b6b7ae1b2810e817089a1e241d8e32dbceafb229b8fc60b0"
     },
     "prototype": {
       "source": "mattpocock/skills",
