@@ -16,12 +16,32 @@ import { type FormEvent, useState } from "react";
 
 import { orpc } from "@/utils/orpc";
 
-function renderTodoList(
-  todos: ReturnType<typeof useQuery>,
-  toggleMutation: ReturnType<typeof useMutation>,
-  deleteMutation: ReturnType<typeof useMutation>
-) {
-  if (todos.isLoading) {
+interface Todo {
+  completed: boolean;
+  id: string;
+  text: string;
+}
+
+interface TodoListProps {
+  errorMessage: string | null;
+  isError: boolean;
+  isLoading: boolean;
+  onDelete: (id: string) => void;
+  onRetry: () => void;
+  onToggle: (id: string, completed: boolean) => void;
+  todos: Todo[];
+}
+
+function TodoList({
+  isLoading,
+  isError,
+  errorMessage,
+  todos,
+  onToggle,
+  onDelete,
+  onRetry,
+}: TodoListProps) {
+  if (isLoading) {
     return (
       <div className="flex justify-center py-4">
         <Loader2 className="h-6 w-6 animate-spin" />
@@ -29,60 +49,69 @@ function renderTodoList(
     );
   }
 
-  if (todos.isError) {
+  if (isError) {
     return (
       <div className="flex flex-col items-center gap-4 py-12">
         <AlertTriangle className="h-8 w-8 text-destructive" />
         <p className="text-center text-muted-foreground text-sm">
-          {todos.error?.message ?? "Failed to load todos."}
+          {errorMessage}
         </p>
-        <Button onClick={() => todos.refetch()} variant="outline">
+        <Button onClick={onRetry} variant="outline">
           Retry
         </Button>
       </div>
     );
   }
 
-  if (todos.data?.length === 0) {
+  if (todos.length === 0) {
     return <p className="py-4 text-center">No todos yet. Add one above!</p>;
   }
 
   return (
     <ul className="space-y-2">
-      {todos.data?.map((todo) => (
-        <li
-          className="flex items-center justify-between rounded-md border p-2"
+      {todos.map((todo) => (
+        <TodoItemRow
           key={todo.id}
-        >
-          <div className="flex items-center space-x-2">
-            <Checkbox
-              checked={todo.completed}
-              id={`todo-${todo.id}`}
-              onCheckedChange={() =>
-                toggleMutation.mutate({
-                  id: todo.id,
-                  completed: !todo.completed,
-                })
-              }
-            />
-            <label
-              className={`${todo.completed ? "text-muted-foreground line-through" : ""}`}
-              htmlFor={`todo-${todo.id}`}
-            >
-              {todo.text}
-            </label>
-          </div>
-          <Button
-            aria-label="Delete todo"
-            onClick={() => deleteMutation.mutate({ id: todo.id })}
-            size="icon"
-            variant="ghost"
-          >
-            <Trash2 className="h-4 w-4" />
-          </Button>
-        </li>
+          onDelete={onDelete}
+          onToggle={onToggle}
+          todo={todo}
+        />
       ))}
     </ul>
+  );
+}
+
+interface TodoItemRowProps {
+  onDelete: (id: string) => void;
+  onToggle: (id: string, completed: boolean) => void;
+  todo: Todo;
+}
+
+function TodoItemRow({ todo, onToggle, onDelete }: TodoItemRowProps) {
+  return (
+    <li className="flex items-center justify-between rounded-md border p-2">
+      <div className="flex items-center space-x-2">
+        <Checkbox
+          checked={todo.completed}
+          id={`todo-${todo.id}`}
+          onCheckedChange={() => onToggle(todo.id, !todo.completed)}
+        />
+        <label
+          className={`${todo.completed ? "text-muted-foreground line-through" : ""}`}
+          htmlFor={`todo-${todo.id}`}
+        >
+          {todo.text}
+        </label>
+      </div>
+      <Button
+        aria-label="Delete todo"
+        onClick={() => onDelete(todo.id)}
+        size="icon"
+        variant="ghost"
+      >
+        <Trash2 className="h-4 w-4" />
+      </Button>
+    </li>
   );
 }
 
@@ -150,7 +179,17 @@ export default function TodosPage() {
             </Button>
           </form>
 
-          {renderTodoList(todos, toggleMutation, deleteMutation)}
+          <TodoList
+            errorMessage={todos.error?.message ?? "Failed to load todos."}
+            isError={todos.isError}
+            isLoading={todos.isPending}
+            onDelete={(id) => deleteMutation.mutate({ id })}
+            onRetry={() => todos.refetch()}
+            onToggle={(id, completed) =>
+              toggleMutation.mutate({ id, completed })
+            }
+            todos={todos.data ?? []}
+          />
         </CardContent>
       </Card>
     </div>
