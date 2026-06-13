@@ -1342,18 +1342,8 @@ interface MapArcProps<T extends MapArcDatum = MapArcDatum> {
   hoverPaint?: MapArcLinePaint;
   /** Optional unique identifier prefix for the arc source/layers. Auto-generated if not provided. */
   id?: string;
-  /** Whether arcs respond to mouse events (default: true). */
-  interactive?: boolean;
   /** MapLibre layout properties for the arc layer. Defaults to rounded joins/caps. */
   layout?: MapArcLineLayout;
-  /** Callback when an arc is clicked. */
-  onClick?: (e: MapArcEvent<T>) => void;
-  /**
-   * Callback fired when the hovered arc changes. Receives the cursor's
-   * lng/lat at the moment of entry, and `null` when the cursor leaves the
-   * last hovered arc.
-   */
-  onHover?: (e: MapArcEvent<T> | null) => void;
   /**
    * MapLibre paint properties for the arc layer. Merged on top of sensible
    * defaults (`line-color: #4285F4`, `line-width: 2`, `line-opacity: 0.85`).
@@ -1459,9 +1449,6 @@ function MapArc<T extends MapArcDatum = MapArcDatum>({
   paint,
   layout,
   hoverPaint,
-  onClick,
-  onHover,
-  interactive = true,
   beforeId,
 }: MapArcProps<T>) {
   const { map, isLoaded } = useMap();
@@ -1503,9 +1490,6 @@ function MapArc<T extends MapArcDatum = MapArcDatum>({
     }),
     [data, curvature, samples]
   );
-
-  const latestRef = useRef({ data, onClick, onHover });
-  latestRef.current = { data, onClick, onHover };
 
   // Add source and layers on mount.
   useEffect(() => {
@@ -1609,9 +1593,75 @@ function MapArc<T extends MapArcDatum = MapArcDatum>({
     }
   }, [isLoaded, map, layerId, hitLayerId, mergedPaint, mergedLayout, hitWidth]);
 
+  return null;
+}
+
+interface InteractiveArcProps<T extends MapArcDatum = MapArcDatum> {
+  /** Optional MapLibre layer id to insert the arc layers before (z-order control). */
+  beforeId?: string;
+  /**
+   * How far each arc bows away from a straight line. `0` renders straight
+   * lines; higher values bend further. Negative values bend to the opposite
+   * side. Arcs are computed as a quadratic Bézier in lng/lat space; the
+   * destination longitude is unwrapped relative to the origin so that arcs
+   * cross the antimeridian via the shorter great-circle direction. (default: 0.2)
+   */
+  curvature?: number;
+  /** Array of arcs to render. Each arc must have a unique `id`. */
+  data: T[];
+  /**
+   * Paint properties applied to the arc currently under the cursor. Each key
+   * is merged into `paint` as a `case` expression keyed on per-feature hover
+   * state, so only the hovered arc changes appearance.
+   */
+  hoverPaint?: MapArcLinePaint;
+  /** Optional unique identifier prefix for the arc source/layers. Auto-generated if not provided. */
+  id?: string;
+  /** MapLibre layout properties for the arc layer. Defaults to rounded joins/caps. */
+  layout?: MapArcLineLayout;
+  /** Callback when an arc is clicked. */
+  onClick?: (e: MapArcEvent<T>) => void;
+  /**
+   * Callback fired when the hovered arc changes. Receives the cursor's
+   * lng/lat at the moment of entry, and `null` when the cursor leaves the
+   * last hovered arc.
+   */
+  onHover?: (e: MapArcEvent<T> | null) => void;
+  /**
+   * MapLibre paint properties for the arc layer. Merged on top of sensible
+   * defaults (`line-color: #4285F4`, `line-width: 2`, `line-opacity: 0.85`).
+   * Any value can be a MapLibre expression for per-feature styling, every
+   * field on each arc datum (besides `from`/`to`) is exposed via `["get", ...]`.
+   */
+  paint?: MapArcLinePaint;
+  /** Number of samples used to render each curve. Higher = smoother. (default: 64) */
+  samples?: number;
+}
+
+function InteractiveArc<T extends MapArcDatum = MapArcDatum>({
+  data,
+  id: propId,
+  curvature = DEFAULT_ARC_CURVATURE,
+  samples = DEFAULT_ARC_SAMPLES,
+  paint,
+  layout,
+  hoverPaint,
+  onClick,
+  onHover,
+  beforeId,
+}: InteractiveArcProps<T>) {
+  const { map, isLoaded } = useMap();
+  const autoId = useId();
+  const id = propId ?? autoId;
+  const sourceId = `arc-source-${id}`;
+  const hitLayerId = `arc-hit-layer-${id}`;
+
+  const latestRef = useRef({ data, onClick, onHover });
+  latestRef.current = { data, onClick, onHover };
+
   // Interaction handlers
   useEffect(() => {
-    if (!(isLoaded && map && interactive)) {
+    if (!(isLoaded && map)) {
       return;
     }
 
@@ -1691,9 +1741,20 @@ function MapArc<T extends MapArcDatum = MapArcDatum>({
       setHover(null);
       map.getCanvas().style.cursor = "";
     };
-  }, [isLoaded, map, hitLayerId, sourceId, interactive]);
+  }, [isLoaded, map, hitLayerId, sourceId]);
 
-  return null;
+  return (
+    <MapArc
+      beforeId={beforeId}
+      curvature={curvature}
+      data={data}
+      hoverPaint={hoverPaint}
+      id={id}
+      layout={layout}
+      paint={paint}
+      samples={samples}
+    />
+  );
 }
 
 interface MapClusterLayerProps<
@@ -2036,6 +2097,7 @@ export type { MapArcDatum, MapArcEvent, MapRef, MapViewport };
 export {
   ControlButton,
   ControlGroup,
+  InteractiveArc,
   InteractiveRoute,
   Map,
   MapArc,
