@@ -1,5 +1,5 @@
 import { relations } from "drizzle-orm";
-import { index, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { index, jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
 import { customer } from "./customer";
 
@@ -14,6 +14,15 @@ export const order = pgTable(
     pickupAddress: text("pickup_address").notNull(),
     deliveryAddress: text("delivery_address").notNull(),
     notes: text("notes"),
+    lineItems:
+      jsonb("line_items").$type<
+        Array<{
+          inventoryItemId: string;
+          name: string;
+          quantity: number;
+          priceCents: number;
+        }>
+      >(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
       .defaultNow()

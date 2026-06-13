@@ -1,5 +1,6 @@
 "use client";
 
+import { generateSlug } from "@pèlerin-apps/api/slug";
 import { Button } from "@pèlerin-apps/ui/components/button";
 import { Input } from "@pèlerin-apps/ui/components/input";
 import { Label } from "@pèlerin-apps/ui/components/label";
@@ -14,33 +15,26 @@ interface RegisterFormValues {
 }
 
 interface RegisterFormProps {
+  defaultStoreName?: string;
   isPending: boolean;
   onSubmit: (values: RegisterFormValues) => void | Promise<void>;
 }
 
-// Keep in sync with generateSlug in packages/api/src/routers/customers.ts
 function previewSlug(name: string): string {
   if (!name) {
     return "my-store";
   }
-  return (
-    name
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 63) || "my-store"
-  );
+  return generateSlug(name) || "my-store";
 }
 
 export default function RegisterForm({
+  defaultStoreName,
   onSubmit,
   isPending,
 }: RegisterFormProps) {
   const form = useForm({
     defaultValues: {
-      storeName: "",
+      storeName: defaultStoreName ?? "",
       ownerName: "",
       ownerEmail: "",
       ownerPassword: "",

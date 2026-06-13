@@ -43,15 +43,20 @@ export default async function RootLayout({
       where: eq(customer.slug, slug),
     });
 
-    if (!customerRow) {
-      notFound();
+    if (customerRow) {
+      resolvedCustomer = {
+        id: customerRow.id,
+        slug: customerRow.slug,
+        name: customerRow.name,
+      };
+    } else {
+      // Allow /register to render for unregistered subdomains
+      // so users can claim their store
+      const pathname = headersList.get("x-pathname");
+      if (pathname !== "/register") {
+        notFound();
+      }
     }
-
-    resolvedCustomer = {
-      id: customerRow.id,
-      slug: customerRow.slug,
-      name: customerRow.name,
-    };
   }
 
   return (

@@ -45,9 +45,12 @@
   },
   "dependencies": {
     "@pèlerin-apps/env": "workspace:*",
+    "@uploadthing/react": "^7.3.3",
     "dotenv": "catalog:",
     "nuqs": "^2.8.9",
-    "zod": "catalog:"
+    "uploadthing": "^7.7.4",
+    "zod": "catalog:",
+    "zustand": "^5.0.14"
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.16",

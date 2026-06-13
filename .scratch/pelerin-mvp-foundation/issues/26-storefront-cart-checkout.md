@@ -1,6 +1,6 @@
 # 26 — Storefront Cart + Checkout + Place Order
 
-> Status: `ready-for-agent`
+> Status: `done`
 
 ## Parent
 
@@ -28,13 +28,13 @@ End-Consumers can add items to a cart, checkout, and place an order through the 
 
 ## Acceptance criteria
 
-- [ ] Add to cart from product detail + catalog
-- [ ] Cart shows items with quantities, updateable/removable
-- [ ] Checkout form with delivery address
-- [ ] Place Order creates Order + Delivery records
-- [ ] Confirmation shown with order ID
-- [ ] Cart persists across page refreshes
-- [ ] Contract tests pass
+- [x] Add to cart from product detail + catalog
+- [x] Cart shows items with quantities, updateable/removable
+- [x] Checkout form with delivery address
+- [x] Place Order creates Order + Delivery records
+- [x] Confirmation shown with order ID
+- [x] Cart persists across page refreshes
+- [x] Contract tests pass
 
 ## Blocked by
 

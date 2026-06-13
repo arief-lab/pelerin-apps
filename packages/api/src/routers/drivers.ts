@@ -1,5 +1,229 @@
-import { customerProcedure } from "../index";
+import { db, driverInvite, user } from "@pèlerin-apps/db";
+import { and, eq } from "drizzle-orm";
+import { z } from "zod";
+
+import { customerProcedure, publicProcedure } from "../index";
 
 export const driverRouter = {
-  list: customerProcedure.handler(async () => []),
+  list: customerProcedure.handler(async ({ context }) => {
+    // List active drivers (users with role='driver' and this customerId)
+    const drivers = await db.query.user.findMany({
+      where: and(
+        eq(user.customerId, context.customer.id),
+        eq(user.role, "driver")
+      ),
+      columns: {
+        id: true,
+        name: true,
+        email: true,
+        createdAt: true,
+      },
+      orderBy: (user, { desc }) => desc(user.createdAt),
+    });
+
+    // Fetch pending invites for this customer
+    const invites = await db.query.driverInvite.findMany({
+      where: eq(driverInvite.customerId, context.customer.id),
+      orderBy: (invite, { desc }) => desc(invite.createdAt),
+    });
+
+    // Get delivery counts per driver
+    const driverIds = drivers.map((d) => d.id);
+    const countByDriver = new Map<string, number>();
+
+    if (driverIds.length > 0) {
+      const deliveryCounts = await db.query.delivery.findMany({
+        where: (delivery, { inArray }) => inArray(delivery.driverId, driverIds),
+        columns: {
+          driverId: true,
+          id: true,
+        },
+      });
+
+      for (const d of deliveryCounts) {
+        if (d.driverId) {
+          countByDriver.set(
+            d.driverId,
+            (countByDriver.get(d.driverId) ?? 0) + 1
+          );
+        }
+      }
+    }
+
+    return {
+      drivers: drivers.map((d) => ({
+        ...d,
+        status: "active" as const,
+        deliveryCount: countByDriver.get(d.id) ?? 0,
+      })),
+      invites: invites.map((inv) => ({
+        id: inv.id,
+        email: inv.email,
+        token: inv.token,
+        status: "invited" as const,
+        createdAt: inv.createdAt,
+      })),
+    };
+  }),
+
+  invite: customerProcedure
+    .input(
+      z.object({
+        email: z.string().email("Invalid email address"),
+      })
+    )
+    .handler(async ({ context, input }) => {
+      // Check if a driver with this email already exists for this customer
+      const existingDriver = await db.query.user.findFirst({
+        where: and(
+          eq(user.email, input.email),
+          eq(user.customerId, context.customer.id),
+          eq(user.role, "driver")
+        ),
+      });
+
+      if (existingDriver) {
+        return {
+          status: "already_exists" as const,
+          message: "A driver with this email already exists.",
+        };
+      }
+
+      // Check for existing invite — delete if expired, return if still valid
+      const existingInvite = await db.query.driverInvite.findFirst({
+        where: and(
+          eq(driverInvite.email, input.email),
+          eq(driverInvite.customerId, context.customer.id)
+        ),
+      });
+
+      if (existingInvite) {
+        // Delete expired invite and create a new one below
+        if (existingInvite.expiresAt < new Date()) {
+          await db
+            .delete(driverInvite)
+            .where(eq(driverInvite.id, existingInvite.id));
+        } else {
+          return {
+            status: "already_invited" as const,
+            inviteId: existingInvite.id,
+            token: existingInvite.token,
+          };
+        }
+      }
+
+      const id = crypto.randomUUID();
+      const token = crypto.randomUUID();
+      const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days
+
+      await db.insert(driverInvite).values({
+        id,
+        customerId: context.customer.id,
+        email: input.email,
+        token,
+        expiresAt,
+      });
+
+      return {
+        status: "invited" as const,
+        inviteId: id,
+        token,
+      };
+    }),
+
+  remove: customerProcedure
+    .input(
+      z.object({
+        driverId: z.string().min(1),
+      })
+    )
+    .handler(async ({ context, input }) => {
+      // Verify the driver belongs to this customer
+      const driver = await db.query.user.findFirst({
+        where: and(
+          eq(user.id, input.driverId),
+          eq(user.customerId, context.customer.id),
+          eq(user.role, "driver")
+        ),
+      });
+
+      if (!driver) {
+        return { status: "not_found" as const };
+      }
+
+      // Check no active deliveries
+      const activeDelivery = await db.query.delivery.findFirst({
+        where: (delivery, { eq, and, inArray }) =>
+          and(
+            eq(delivery.driverId, input.driverId),
+            inArray(delivery.status, ["pending", "picked_up"])
+          ),
+      });
+
+      if (activeDelivery) {
+        return {
+          status: "has_active_deliveries" as const,
+          message: "Cannot remove driver with active deliveries.",
+        };
+      }
+
+      // Remove: set customer_id to null
+      await db
+        .update(user)
+        .set({ customerId: null })
+        .where(eq(user.id, input.driverId));
+
+      return { status: "removed" as const };
+    }),
+
+  revokeInvite: customerProcedure
+    .input(z.object({ inviteId: z.string().min(1) }))
+    .handler(async ({ context, input }) => {
+      const invite = await db.query.driverInvite.findFirst({
+        where: and(
+          eq(driverInvite.id, input.inviteId),
+          eq(driverInvite.customerId, context.customer.id)
+        ),
+      });
+
+      if (!invite) {
+        return { status: "not_found" as const };
+      }
+
+      await db.delete(driverInvite).where(eq(driverInvite.id, input.inviteId));
+
+      return { status: "revoked" as const };
+    }),
+
+  lookupInvite: publicProcedure
+    .input(
+      z.object({
+        token: z.string().min(1),
+      })
+    )
+    .handler(async ({ input }) => {
+      const invite = await db.query.driverInvite.findFirst({
+        where: eq(driverInvite.token, input.token),
+        with: {
+          customer: true,
+        },
+      });
+
+      if (!invite) {
+        return { status: "not_found" as const };
+      }
+
+      if (invite.expiresAt < new Date()) {
+        return { status: "expired" as const };
+      }
+
+      return {
+        status: "valid" as const,
+        inviteId: invite.id,
+        email: invite.email,
+        customerId: invite.customerId,
+        customerName: invite.customer.name,
+        customerSlug: invite.customer.slug,
+      };
+    }),
 };

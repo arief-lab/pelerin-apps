@@ -1,6 +1,6 @@
 # 32 — Loading, Empty, and Error States
 
-> Status: `ready-for-agent`
+> Status: `done`
 
 ## Parent
 
@@ -40,12 +40,12 @@ Add consistent loading skeletons, empty state illustrations, and error states ac
 
 ## Acceptance criteria
 
-- [ ] Every list/table page shows skeleton while loading
-- [ ] Every list/table page shows empty state when no data
-- [ ] Error states with retry on every data-fetching page
-- [ ] Toast notifications on CRUD success/error
-- [ ] Consistent patterns across all pages
-- [ ] No page crashes on error
+- [x] Every list/table page shows skeleton while loading
+- [x] Every list/table page shows empty state when no data
+- [x] Error states with retry on every data-fetching page
+- [x] Toast notifications on CRUD success/error
+- [x] Consistent patterns across all pages
+- [x] No page crashes on error
 
 ## Blocked by
 

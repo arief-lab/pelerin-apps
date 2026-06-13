@@ -20,6 +20,7 @@ export async function proxy(req: NextRequest) {
 
   const requestHeaders = new Headers(req.headers);
   requestHeaders.set("x-customer-slug", slug);
+  requestHeaders.set("x-pathname", pathname);
 
   return NextResponse.next({
     request: { headers: requestHeaders },
@@ -34,7 +35,7 @@ function extractSlug(hostname: string): string | null {
   }
 
   const parts = host.split(".");
-  if (parts[parts.length - 1] === "localhost") {
+  if (parts.at(-1) === "localhost") {
     if (parts.length < 2) {
       return null;
     }
