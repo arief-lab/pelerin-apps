@@ -1,9 +1,6 @@
 "use client";
 
-import {
-  Map as MaplibreMap,
-  MapMarker,
-} from "@pèlerin-apps/ui/components/ui/map";
+import { MapMarker, MapView } from "@pèlerin-apps/ui/components/ui/map";
 
 interface DeliveryMiniMapProps {
   deliveryLat: number;
@@ -23,7 +20,7 @@ export default function DeliveryMiniMap({
 
   return (
     <div className="overflow-hidden rounded-xl border">
-      <MaplibreMap
+      <MapView
         center={[centerLng, centerLat]}
         className="h-48 w-full"
         zoom={14}
@@ -41,7 +38,7 @@ export default function DeliveryMiniMap({
             Delivery
           </div>
         </MapMarker>
-      </MaplibreMap>
+      </MapView>
     </div>
   );
 }

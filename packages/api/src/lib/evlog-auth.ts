@@ -4,7 +4,7 @@ import {
   createAuthMiddleware,
 } from "evlog/better-auth";
 
-import { useLogger } from "./evlog";
+import { useLogger as getLogger } from "./evlog";
 
 const identifyUser = createAuthMiddleware(auth as BetterAuthInstance, {
   exclude: ["/api/auth/**"],
@@ -12,7 +12,6 @@ const identifyUser = createAuthMiddleware(auth as BetterAuthInstance, {
 });
 
 export async function identifyEvlogUser(request: Request) {
-  // biome-ignore lint/correctness/useHookAtTopLevel: evlog's useLogger uses AsyncLocalStorage, not React hooks
-  const log = useLogger();
+  const log = getLogger();
   await identifyUser(log, request.headers, new URL(request.url).pathname);
 }

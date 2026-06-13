@@ -12,6 +12,19 @@ import "maplibre-gl/dist/maplibre-gl.css";
 
 import { cn } from "@pèlerin-apps/ui/lib/utils";
 import { Loader2, Locate, Maximize, Minus, Plus, X } from "lucide-react";
+
+/** Unwrap destination longitude so |dx| <= 180 (antimeridian-safe). */
+function unwrapLongitude(x0: number, xTo: number): number {
+  const rawDx = xTo - x0;
+  if (rawDx > 180) {
+    return xTo - 360;
+  }
+  if (rawDx < -180) {
+    return xTo + 360;
+  }
+  return xTo;
+}
+
 import {
   createContext,
   type ReactNode,
@@ -183,8 +196,7 @@ function getViewport(map: MapLibreGL.Map): MapViewport {
   };
 }
 
-// biome-ignore lint/suspicious/noShadowRestrictedNames: Map is the canonical component name
-const Map = function Map({
+function MapView({
   children,
   className,
   theme: themeProp,
@@ -370,7 +382,7 @@ const Map = function Map({
       </div>
     </MapContext.Provider>
   );
-};
+}
 
 interface MarkerContextValue {
   map: MapLibreGL.Map | null;
@@ -1441,9 +1453,7 @@ function buildArcCoordinates(
   // across the Pacific instead of the long way around the globe. Resulting
   // longitudes may fall outside [-180, 180]; MapLibre renders them correctly
   // on the globe projection, and on mercator when world copies are enabled.
-  const rawDx = xTo - x0;
-  // biome-ignore lint/style/noNestedTernary: Intentional 3-way antimeridian unwrap
-  const x2 = rawDx > 180 ? xTo - 360 : rawDx < -180 ? xTo + 360 : xTo;
+  const x2 = unwrapLongitude(x0, xTo);
   const dx = x2 - x0;
   const dy = y2 - y0;
   const distance = Math.hypot(dx, dy);
@@ -2127,7 +2137,6 @@ export {
   DraggableMarker,
   InteractiveArc,
   InteractiveRoute,
-  Map,
   MapArc,
   MapClusterLayer,
   MapCompass,
@@ -2137,6 +2146,7 @@ export {
   MapMarker,
   MapPopup,
   MapRoute,
+  MapView,
   MapZoom,
   MarkerContent,
   MarkerLabel,

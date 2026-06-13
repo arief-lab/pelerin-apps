@@ -20,6 +20,6 @@
 
 - **Payments** — Stripe for production. MVP uses a stub/fake provider with the same interface.
 - **Maps** — Maplibre GL with free tile sources (OpenStreetMap). Real-time driver tracking on the Customer dashboard.
-- **File Storage** — For proof-of-delivery photos and product images. Provider TBD.
+- **File Storage** — UploadThing for proof-of-delivery photos and product images.
 - **Notifications** — Push notifications first (Web Push API for PWA). Email and SMS deferred.
 - **CSV Export** — Dashboards can export Orders, Deliveries, and Revenue Log data as CSV.

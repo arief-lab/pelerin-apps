@@ -5,10 +5,10 @@ import type {
   MapStyleOption,
 } from "@pèlerin-apps/ui/components/ui/map";
 import {
-  Map as MapComponent,
   MapControls,
   MapMarker,
   MapRoute,
+  MapView,
   MapZoom,
   MarkerContent,
   MarkerLabel,
@@ -112,7 +112,7 @@ export default function DeliveryTrackingMap({
 
   return (
     <div className="h-72 w-full overflow-hidden rounded-lg border">
-      <MapComponent
+      <MapView
         className="h-full w-full"
         ref={mapRef}
         styles={{ light: osmStyle, dark: osmStyle }}
@@ -190,7 +190,7 @@ export default function DeliveryTrackingMap({
         <MapControls>
           <MapZoom />
         </MapControls>
-      </MapComponent>
+      </MapView>
     </div>
   );
 }

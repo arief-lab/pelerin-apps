@@ -1,11 +1,17 @@
 "use client";
 
+import { authClient } from "@pèlerin-apps/auth/auth-client";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
-import { authClient } from "@/lib/auth-client";
+/** Extra fields that Better Auth allows on sign-up, typed for safety. */
+interface SignUpExtraFields {
+  customerId: string;
+  role: string;
+}
+
 import { orpc } from "@/utils/orpc";
 
 import RegisterDriverForm from "./register-driver-form";
@@ -99,8 +105,7 @@ export default function RegisterClient({
             ...({
               customerId: inviteCustomerId,
               role: "driver",
-              // biome-ignore lint/suspicious/noExplicitAny: Better Auth expects unknown extra fields
-            } as any),
+            } as SignUpExtraFields),
           },
           {
             onSuccess: () => {
@@ -156,8 +161,7 @@ export default function RegisterClient({
           ...({
             customerId: result.customerId,
             role: "customer_admin",
-            // biome-ignore lint/suspicious/noExplicitAny: Better Auth expects unknown extra fields
-          } as any),
+          } as SignUpExtraFields),
         },
         {
           onSuccess: () => {
