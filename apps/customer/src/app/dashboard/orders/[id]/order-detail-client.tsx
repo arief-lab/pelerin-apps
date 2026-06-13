@@ -19,6 +19,9 @@ import { cn } from "@pèlerin-apps/ui/lib/utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, ArrowLeft, Loader2, User } from "lucide-react";
 import Link from "next/link";
+
+import DeliveryTrackingMap from "./delivery-tracking-map";
+import ProofPhotoUpload from "./proof-photo-upload";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -384,6 +387,21 @@ export default function OrderDetailClient({ orderId }: OrderDetailClientProps) {
         onDriverChange={setSelectedDriverId}
         selectedDriverId={selectedDriverId}
       />
+
+      {/* Proof of delivery photo */}
+      {delivery?.id && (
+        <ProofPhotoUpload
+          canUpload={false}
+          deliveryId={delivery.id}
+          existingPhotoUrl={delivery.proofPhotoUrl}
+          orderId={orderId}
+        />
+      )}
+
+      {/* Live tracking map — only when driver is assigned */}
+      {delivery?.id && delivery?.driverId && (
+        <DeliveryTrackingMap deliveryId={delivery.id} />
+      )}
     </div>
   );
 }
