@@ -28,7 +28,11 @@ export async function proxy(req: NextRequest) {
 }
 
 function extractSlug(hostname: string): string | null {
-  const host = hostname.split(":")[0]!;
+  const host = hostname.split(":")[0];
+
+  if (!host) {
+    return null;
+  }
 
   if (host === "localhost") {
     return null;
@@ -39,14 +43,14 @@ function extractSlug(hostname: string): string | null {
     if (parts.length < 2) {
       return null;
     }
-    return parts[0]!;
+    return parts[0] ?? null;
   }
 
   if (parts.length <= 2) {
     return null;
   }
 
-  return parts[0]!;
+  return parts[0] ?? null;
 }
 
 export const config = {

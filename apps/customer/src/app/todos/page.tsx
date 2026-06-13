@@ -21,6 +21,62 @@ interface TodoItem {
 
 let nextId = 1;
 
+function renderTodosContent(
+  isLoading: boolean,
+  todos: TodoItem[],
+  onToggle: (id: number) => void,
+  onDelete: (id: number) => void
+) {
+  if (isLoading) {
+    return (
+      <div className="flex justify-center py-4">
+        <Loader2 className="h-6 w-6 animate-spin" />
+      </div>
+    );
+  }
+
+  if (todos.length === 0) {
+    return (
+      <p className="py-4 text-center">No todos yet. Add one above!</p>
+    );
+  }
+
+  return (
+    <ul className="space-y-2">
+      {todos.map((todo) => (
+        <li
+          className="flex items-center justify-between rounded-md border p-2"
+          key={todo.id}
+        >
+          <div className="flex items-center space-x-2">
+            <Checkbox
+              checked={todo.completed}
+              id={`todo-${todo.id}`}
+              onCheckedChange={() => onToggle(todo.id)}
+            />
+            <label
+              className={
+                todo.completed ? "text-muted-foreground line-through" : ""
+              }
+              htmlFor={`todo-${todo.id}`}
+            >
+              {todo.text}
+            </label>
+          </div>
+          <Button
+            aria-label="Delete todo"
+            onClick={() => onDelete(todo.id)}
+            size="icon"
+            variant="ghost"
+          >
+            <Trash2 className="h-4 w-4" />
+          </Button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export default function TodosPage() {
   const [todos, setTodos] = useState<TodoItem[]>([]);
   const [newTodoText, setNewTodoText] = useState("");
@@ -76,48 +132,7 @@ export default function TodosPage() {
             </Button>
           </form>
 
-          {isLoading ? (
-            <div className="flex justify-center py-4">
-              <Loader2 className="h-6 w-6 animate-spin" />
-            </div>
-          ) : todos.length === 0 ? (
-            <p className="py-4 text-center">No todos yet. Add one above!</p>
-          ) : (
-            <ul className="space-y-2">
-              {todos.map((todo) => (
-                <li
-                  className="flex items-center justify-between rounded-md border p-2"
-                  key={todo.id}
-                >
-                  <div className="flex items-center space-x-2">
-                    <Checkbox
-                      checked={todo.completed}
-                      id={`todo-${todo.id}`}
-                      onCheckedChange={() => toggleTodo(todo.id)}
-                    />
-                    <label
-                      className={
-                        todo.completed
-                          ? "text-muted-foreground line-through"
-                          : ""
-                      }
-                      htmlFor={`todo-${todo.id}`}
-                    >
-                      {todo.text}
-                    </label>
-                  </div>
-                  <Button
-                    aria-label="Delete todo"
-                    onClick={() => deleteTodo(todo.id)}
-                    size="icon"
-                    variant="ghost"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          )}
+          {renderTodosContent(isLoading, todos, toggleTodo, deleteTodo)}
         </CardContent>
       </Card>
     </div>

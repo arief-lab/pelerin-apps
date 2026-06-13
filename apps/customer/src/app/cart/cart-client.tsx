@@ -32,7 +32,7 @@ interface CartClientProps {
   subdomainSlug: string | null;
 }
 
-export default function CartClient({ subdomainSlug }: CartClientProps) {
+export default function CartClient(_props: CartClientProps) {
   const items = useCartStore((s) => s.items);
   const updateQuantity = useCartStore((s) => s.updateQuantity);
   const removeItem = useCartStore((s) => s.removeItem);

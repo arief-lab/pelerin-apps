@@ -11,6 +11,8 @@ import { orpc } from "@/utils/orpc";
 import RegisterDriverForm from "./register-driver-form";
 import RegisterForm from "./register-form";
 
+const STRIP_SUBDOMAIN_RE = /^[^.]+\./;
+
 interface RegisterClientProps {
   inviteToken: string | null;
   subdomainSlug: string | null;
@@ -32,7 +34,7 @@ export default function RegisterClient({
   // Lookup invite if token present
   const inviteQuery = useQuery(
     orpc.drivers.lookupInvite.queryOptions({
-      input: { token: inviteToken! },
+      input: { token: inviteToken ?? "" },
       enabled: !!inviteToken,
     })
   );
@@ -97,7 +99,7 @@ export default function RegisterClient({
             ...({
               customerId: inviteCustomerId,
               role: "driver",
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            // biome-ignore lint/suspicious/noExplicitAny: Better Auth expects unknown extra fields
             } as any),
           },
           {
@@ -154,7 +156,7 @@ export default function RegisterClient({
           ...({
             customerId: result.customerId,
             role: "customer_admin",
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            // biome-ignore lint/suspicious/noExplicitAny: Better Auth expects unknown extra fields
           } as any),
         },
         {
@@ -191,7 +193,7 @@ export default function RegisterClient({
               {subdomainSlug}.
               {typeof window === "undefined"
                 ? "localhost:3001"
-                : window.location.host.replace(/^[^.]+\./, "")}
+                : window.location.host.replace(STRIP_SUBDOMAIN_RE, "")}
             </strong>
           </p>
         </div>

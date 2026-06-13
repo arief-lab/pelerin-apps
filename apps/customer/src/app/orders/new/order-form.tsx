@@ -26,11 +26,88 @@ interface OrderFormValues {
   pickupAddress: string;
 }
 
-interface OrderFormProps {
-  isPending: boolean;
-  onSubmit: (
-    values: OrderFormValues & { lineItems: LineItem[] }
-  ) => void | Promise<void>;
+function renderInventoryContent(
+  inventoryQuery: ReturnType<typeof useQuery>,
+  inventory: Array<{ id: string; name: string; price: number }>,
+  selectedItems: Map<string, number>,
+  onAdd: (id: string) => void,
+  onRemove: (id: string) => void
+) {
+  if (inventoryQuery.isPending) {
+    return (
+      <p className="text-muted-foreground text-xs">Loading inventory…</p>
+    );
+  }
+
+  if (inventory.length === 0) {
+    return (
+      <p className="text-muted-foreground text-xs">
+        No items in inventory.{" "}
+        <Link
+          className="text-primary underline"
+          href={"/dashboard/inventory" as never}
+        >
+          Add items first
+        </Link>
+        .
+      </p>
+    );
+  }
+
+  return (
+    <div className="space-y-1">
+      {inventory.map((item) => {
+        const qty = selectedItems.get(item.id) ?? 0;
+        return (
+          <div
+            className="flex items-center justify-between rounded-md border px-3 py-2"
+            key={item.id}
+          >
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-medium text-sm">{item.name}</p>
+              <p className="text-muted-foreground text-xs">
+                €{(item.price / 100).toFixed(2)}
+              </p>
+            </div>
+            {qty > 0 ? (
+              <div className="flex items-center gap-2">
+                <Button
+                  aria-label="Decrease quantity"
+                  onClick={() => onRemove(item.id)}
+                  size="icon-xs"
+                  type="button"
+                  variant="outline"
+                >
+                  <Minus className="h-3 w-3" />
+                </Button>
+                <span className="w-6 text-center font-medium text-sm">
+                  {qty}
+                </span>
+                <Button
+                  aria-label="Increase quantity"
+                  onClick={() => onAdd(item.id)}
+                  size="icon-xs"
+                  type="button"
+                  variant="outline"
+                >
+                  <Plus className="h-3 w-3" />
+                </Button>
+              </div>
+            ) : (
+              <Button
+                onClick={() => onAdd(item.id)}
+                size="xs"
+                type="button"
+                variant="outline"
+              >
+                Add
+              </Button>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
 }
 
 export default function OrderForm({ onSubmit, isPending }: OrderFormProps) {
@@ -148,76 +225,9 @@ export default function OrderForm({ onSubmit, isPending }: OrderFormProps) {
         )}
       </form.Field>
 
-      {/* Inventory items selector */}
       <div className="space-y-2">
         <Label>Items</Label>
-        {inventoryQuery.isPending ? (
-          <p className="text-muted-foreground text-xs">Loading inventory…</p>
-        ) : inventory.length === 0 ? (
-          <p className="text-muted-foreground text-xs">
-            No items in inventory.{" "}
-            <Link
-              className="text-primary underline"
-              href={"/dashboard/inventory" as never}
-            >
-              Add items first
-            </Link>
-            .
-          </p>
-        ) : (
-          <div className="space-y-1">
-            {inventory.map((item) => {
-              const qty = selectedItems.get(item.id) ?? 0;
-              return (
-                <div
-                  className="flex items-center justify-between rounded-md border px-3 py-2"
-                  key={item.id}
-                >
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-medium text-sm">{item.name}</p>
-                    <p className="text-muted-foreground text-xs">
-                      €{(item.price / 100).toFixed(2)}
-                    </p>
-                  </div>
-                  {qty > 0 ? (
-                    <div className="flex items-center gap-2">
-                      <Button
-                        aria-label="Decrease quantity"
-                        onClick={() => removeItem(item.id)}
-                        size="icon-xs"
-                        type="button"
-                        variant="outline"
-                      >
-                        <Minus className="h-3 w-3" />
-                      </Button>
-                      <span className="w-6 text-center font-medium text-sm">
-                        {qty}
-                      </span>
-                      <Button
-                        aria-label="Increase quantity"
-                        onClick={() => addItem(item.id)}
-                        size="icon-xs"
-                        type="button"
-                        variant="outline"
-                      >
-                        <Plus className="h-3 w-3" />
-                      </Button>
-                    </div>
-                  ) : (
-                    <Button
-                      onClick={() => addItem(item.id)}
-                      size="xs"
-                      type="button"
-                      variant="outline"
-                    >
-                      Add
-                    </Button>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        )}
+        {renderInventoryContent(inventoryQuery, inventory, selectedItems, addItem, removeItem)}
       </div>
 
       <form.Field name="notes">
