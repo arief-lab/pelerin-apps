@@ -1,5 +1,12 @@
 "use client";
 
+import type {
+  Feature,
+  FeatureCollection,
+  GeoJsonProperties,
+  LineString,
+  Point,
+} from "geojson";
 import MapLibreGL, { type MarkerOptions, type PopupOptions } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 
@@ -1497,7 +1504,7 @@ function MapArc<T extends MapArcDatum = MapArcDatum>({
     return Math.max(base + ARC_HIT_PADDING, ARC_HIT_MIN_WIDTH);
   }, [paint]);
 
-  const geoJSON = useMemo<GeoJSON.FeatureCollection<GeoJSON.LineString>>(
+  const geoJSON = useMemo<FeatureCollection<LineString>>(
     () => ({
       type: "FeatureCollection",
       features: data.map((arc) => {
@@ -1782,7 +1789,7 @@ function InteractiveArc<T extends MapArcDatum = MapArcDatum>({
 }
 
 interface MapClusterLayerProps<
-  P extends GeoJSON.GeoJsonProperties = GeoJSON.GeoJsonProperties,
+  P extends GeoJsonProperties = GeoJsonProperties,
 > {
   /** Colors for cluster circles: [small, medium, large] based on point count (default: ["#22c55e", "#eab308", "#ef4444"]) */
   clusterColors?: [string, string, string];
@@ -1793,7 +1800,7 @@ interface MapClusterLayerProps<
   /** Point count thresholds for color/size steps: [medium, large] (default: [100, 750]) */
   clusterThresholds?: [number, number];
   /** GeoJSON FeatureCollection data or URL to fetch GeoJSON from */
-  data: string | GeoJSON.FeatureCollection<GeoJSON.Point, P>;
+  data: string | FeatureCollection<Point, P>;
   /** Callback when a cluster is clicked. If not provided, zooms into the cluster */
   onClusterClick?: (
     clusterId: number,
@@ -1802,16 +1809,14 @@ interface MapClusterLayerProps<
   ) => void;
   /** Callback when an unclustered point is clicked */
   onPointClick?: (
-    feature: GeoJSON.Feature<GeoJSON.Point, P>,
+    feature: Feature<Point, P>,
     coordinates: [number, number]
   ) => void;
   /** Color for unclustered individual points (default: "#3b82f6") */
   pointColor?: string;
 }
 
-function MapClusterLayer<
-  P extends GeoJSON.GeoJsonProperties = GeoJSON.GeoJsonProperties,
->({
+function MapClusterLayer<P extends GeoJsonProperties = GeoJsonProperties>({
   data,
   clusterMaxZoom = 14,
   clusterRadius = 50,
@@ -2028,7 +2033,7 @@ function MapClusterLayer<
       const feature = features[0]!;
       const clusterId = feature.properties?.cluster_id as number;
       const pointCount = feature.properties?.point_count as number;
-      const coordinates = (feature.geometry as GeoJSON.Point).coordinates as [
+      const coordinates = (feature.geometry as Point).coordinates as [
         number,
         number,
       ];
@@ -2058,19 +2063,17 @@ function MapClusterLayer<
 
       // biome-ignore lint/style/noNonNullAssertion: e.features[0] is guaranteed by the length check above
       const feature = e.features[0]!;
-      const coordinates = (
-        feature.geometry as GeoJSON.Point
-      ).coordinates.slice() as [number, number];
+      const coordinates = (feature.geometry as Point).coordinates.slice() as [
+        number,
+        number,
+      ];
 
       // Handle world copies
       while (Math.abs(e.lngLat.lng - coordinates[0]) > 180) {
         coordinates[0] += e.lngLat.lng > coordinates[0] ? 360 : -360;
       }
 
-      onPointClick(
-        feature as unknown as GeoJSON.Feature<GeoJSON.Point, P>,
-        coordinates
-      );
+      onPointClick(feature as unknown as Feature<Point, P>, coordinates);
     };
 
     // Cursor style handlers

@@ -29,7 +29,9 @@ export default function DeliveryDetailInner({
 
   const delivery = useQuery({
     ...orpc.deliveries.getForDriver.queryOptions({
-      deliveryId,
+      input: {
+        deliveryId,
+      },
     }),
   });
 

@@ -20,8 +20,7 @@ export default function LoginPage() {
         Opening a new store?{" "}
         <Link
           className="font-medium text-indigo-600 hover:text-indigo-800"
-          // @ts-expect-error Next.js typed routes may not pick up newly created pages yet
-          href="/register"
+          href={"/register" as never}
         >
           Register your store
         </Link>

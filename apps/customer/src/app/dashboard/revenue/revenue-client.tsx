@@ -18,7 +18,7 @@ import {
   FileDown,
   ShoppingBag,
 } from "lucide-react";
-import { useState } from "react";
+import { parseAsString, useQueryState } from "nuqs";
 import { toast } from "sonner";
 
 import { orpc } from "@/utils/orpc";
@@ -217,13 +217,21 @@ function OrdersTable({ isExporting, onExport, orders }: OrdersTableProps) {
 // ---------------------------------------------------------------------------
 
 export default function RevenueClient() {
-  const [dateFrom, setDateFrom] = useState("");
-  const [dateTo, setDateTo] = useState("");
+  const [dateFrom, setDateFrom] = useQueryState(
+    "dateFrom",
+    parseAsString.withDefault("").withOptions({ clearOnDefault: true })
+  );
+  const [dateTo, setDateTo] = useQueryState(
+    "dateTo",
+    parseAsString.withDefault("").withOptions({ clearOnDefault: true })
+  );
 
   const revenueQuery = useQuery(
     orpc.revenue.getLog.queryOptions({
-      dateFrom: dateFrom || undefined,
-      dateTo: dateTo || undefined,
+      input: {
+        dateFrom: dateFrom || undefined,
+        dateTo: dateTo || undefined,
+      },
     })
   );
 
@@ -231,7 +239,7 @@ export default function RevenueClient() {
 
   const data = revenueQuery.data;
   const orders = data?.orders ?? [];
-  const summary = data?.summary;
+  const summary = data?.summary ?? null;
 
   const isError = revenueQuery.isError && !revenueQuery.isPending;
 

@@ -15,12 +15,8 @@ import { useEffect, useRef } from "react";
 
 import { orpc } from "@/utils/orpc";
 
-/**
- * Free OpenStreetMap raster tile style for Maplibre GL.
- * Uses the standard OSM tile endpoint with no API key required.
- */
-const osmStyle: Record<string, unknown> = {
-  version: 8,
+const osmStyle = {
+  version: 8 as const,
   sources: {
     osm: {
       type: "raster",
@@ -116,7 +112,7 @@ export default function DeliveryTrackingMap({
       <MapComponent
         className="h-full w-full"
         ref={mapRef}
-        styles={{ light: osmStyle, dark: osmStyle }}
+        styles={{ light: osmStyle as any, dark: osmStyle as any }}
       >
         {/* Pickup pin - green */}
         <MapMarker latitude={data.pickupLat} longitude={data.pickupLng}>

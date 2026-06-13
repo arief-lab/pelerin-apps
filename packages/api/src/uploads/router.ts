@@ -3,7 +3,7 @@ import { createUploadthing, type FileRouter } from "uploadthing/next";
 
 const f = createUploadthing();
 
-export const uploadRouter = {
+export const uploadRouter: FileRouter = {
   proofPhoto: f({
     image: {
       maxFileSize: "4MB",
@@ -55,6 +55,6 @@ export const uploadRouter = {
         `Storefront image uploaded by ${metadata.userName} (${metadata.userId}): ${file.url}`
       );
     }),
-} satisfies FileRouter;
+};
 
 export type UploadRouter = typeof uploadRouter;

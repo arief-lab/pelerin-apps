@@ -29,7 +29,7 @@ interface RevenueLineItem {
 interface RevenueOrder {
   completedAt: Date | null;
   deliveryAddress: string;
-  driverName: string | null;
+  driverName: string;
   id: string;
   itemSummary: string;
   items: Array<{
@@ -41,7 +41,7 @@ interface RevenueOrder {
   totalFormatted: string;
 }
 
-interface RevenueLogResult {
+export interface RevenueLogResult {
   orders: RevenueOrder[];
   summary: {
     avgOrderValueCents: number;

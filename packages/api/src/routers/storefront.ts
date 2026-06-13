@@ -14,7 +14,7 @@ import {
   publicProcedure,
 } from "../index";
 
-interface ConfigResult {
+export interface ConfigResult {
   bannerUrl: string | null;
   brandColor: string | null;
   brandName: string | null;
@@ -145,7 +145,7 @@ async function insertNewConfig(
 
 export const storefrontRouter = {
   getCatalog: publicProcedure.handler(async ({ context }) => {
-    const customer = context.subdomainCustomer;
+    const customer = context.subdomainCustomer ?? null;
     if (!customer) {
       return { items: [], customerName: null };
     }
@@ -167,7 +167,7 @@ export const storefrontRouter = {
   }),
 
   getConfig: publicProcedure.handler(async ({ context }) =>
-    resolveConfig(context.subdomainCustomer)
+    resolveConfig(context.subdomainCustomer ?? null)
   ),
 
   getConfigForAdmin: customerProcedure.handler(async ({ context }) =>

@@ -13,6 +13,20 @@ import { z } from "zod";
 
 import { orpc } from "@/utils/orpc";
 
+interface OrderFormProps {
+  isPending: boolean;
+  onSubmit: (values: {
+    deliveryAddress: string;
+    lineItems: Array<{
+      inventoryItemId: string;
+      name: string;
+      priceCents: number;
+      quantity: number;
+    }>;
+    pickupAddress: string;
+  }) => Promise<void>;
+}
+
 interface LineItem {
   inventoryItemId: string;
   name: string;
@@ -122,7 +136,7 @@ export default function OrderForm({ onSubmit, isPending }: OrderFormProps) {
   );
 
   const inventoryQuery = useQuery(orpc.inventory.list.queryOptions());
-  const inventory = inventoryQuery.data ?? [];
+  const inventory = inventoryQuery.data?.items ?? [];
 
   const form = useForm({
     defaultValues: {

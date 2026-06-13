@@ -109,7 +109,10 @@ function AssignDriverSection({
       ) : (
         <div className="flex items-end gap-2">
           <div className="flex-1">
-            <Select onValueChange={onDriverChange} value={selectedDriverId}>
+            <Select
+              onValueChange={(v) => v && onDriverChange(v)}
+              value={selectedDriverId}
+            >
               <SelectTrigger>
                 <SelectValue placeholder="Select a driver" />
               </SelectTrigger>
