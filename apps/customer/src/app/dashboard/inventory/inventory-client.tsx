@@ -4,21 +4,13 @@ import { Button } from "@pèlerin-apps/ui/components/button";
 import { Card, CardContent } from "@pèlerin-apps/ui/components/card";
 import { Input } from "@pèlerin-apps/ui/components/input";
 import { Label } from "@pèlerin-apps/ui/components/label";
+import { PaginationControls } from "@pèlerin-apps/ui/components/pagination-controls";
 import { Skeleton } from "@pèlerin-apps/ui/components/skeleton";
 import { Textarea } from "@pèlerin-apps/ui/components/textarea";
 import { cn } from "@pèlerin-apps/ui/lib/utils";
 import { useForm } from "@tanstack/react-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  AlertTriangle,
-  ChevronLeft,
-  ChevronRight,
-  Pencil,
-  Plus,
-  Search,
-  Trash2,
-  X,
-} from "lucide-react";
+import { AlertTriangle, Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import Image from "next/image";
 import {
   parseAsInteger,
@@ -26,7 +18,7 @@ import {
   parseAsStringLiteral,
   useQueryState,
 } from "nuqs";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 
@@ -460,93 +452,6 @@ function InventoryFilteredEmpty() {
         </p>
       </CardContent>
     </Card>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Pagination sub-component
-// ---------------------------------------------------------------------------
-
-function PaginationControls({
-  currentPage,
-  totalPages,
-  onPageChange,
-}: {
-  currentPage: number;
-  totalPages: number;
-  onPageChange: (page: number) => void;
-}) {
-  const pageNumbers = useMemo(() => {
-    const delta = 2;
-    const start = Math.max(1, currentPage - delta);
-    const end = Math.min(totalPages, currentPage + delta);
-    return Array.from({ length: end - start + 1 }, (_, i) => start + i);
-  }, [currentPage, totalPages]);
-
-  return (
-    <div className="flex items-center justify-center gap-1">
-      <Button
-        disabled={currentPage <= 1}
-        onClick={() => onPageChange(currentPage - 1)}
-        size="sm"
-        variant="outline"
-      >
-        <ChevronLeft className="h-4 w-4" />
-      </Button>
-
-      {pageNumbers[0] > 1 && (
-        <>
-          <Button
-            className="min-w-[2rem]"
-            onClick={() => onPageChange(1)}
-            size="sm"
-            variant="outline"
-          >
-            1
-          </Button>
-          {pageNumbers[0] > 2 && (
-            <span className="px-1 text-muted-foreground">…</span>
-          )}
-        </>
-      )}
-
-      {pageNumbers.map((p) => (
-        <Button
-          className="min-w-[2rem]"
-          key={p}
-          onClick={() => onPageChange(p)}
-          size="sm"
-          variant={p === currentPage ? "default" : "outline"}
-        >
-          {p}
-        </Button>
-      ))}
-
-      {pageNumbers[pageNumbers.length - 1] < totalPages && (
-        <>
-          {pageNumbers[pageNumbers.length - 1] < totalPages - 1 && (
-            <span className="px-1 text-muted-foreground">…</span>
-          )}
-          <Button
-            className="min-w-[2rem]"
-            onClick={() => onPageChange(totalPages)}
-            size="sm"
-            variant="outline"
-          >
-            {totalPages}
-          </Button>
-        </>
-      )}
-
-      <Button
-        disabled={currentPage >= totalPages}
-        onClick={() => onPageChange(currentPage + 1)}
-        size="sm"
-        variant="outline"
-      >
-        <ChevronRight className="h-4 w-4" />
-      </Button>
-    </div>
   );
 }
 
