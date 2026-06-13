@@ -924,6 +924,240 @@ describe("revenue.exportCSV", () => {
 });
 
 // ==========================================================================
+// deliveries.accept
+// ==========================================================================
+
+describe("deliveries.accept", () => {
+  const driverCtx = {
+    session: mockDriverSession,
+    role: "driver",
+  };
+
+  it("rejects with UNAUTHORIZED (401) when no session", async () => {
+    await expect(
+      call(
+        deliveryRouter.accept,
+        { deliveryId: "delivery_001" },
+        { context: {} }
+      )
+    ).rejects.toHaveProperty("status", 401);
+  });
+
+  it("rejects with FORBIDDEN (403) when role is not driver", async () => {
+    await expect(
+      call(
+        deliveryRouter.accept,
+        { deliveryId: "delivery_001" },
+        { context: { session: mockSession, role: "customer_admin" } }
+      )
+    ).rejects.toHaveProperty("status", 403);
+  });
+
+  it("returns not_found when delivery does not exist or driver not assigned", async () => {
+    (db.query.delivery.findFirst as ReturnType<typeof mock>).mockResolvedValue(
+      null
+    );
+
+    const result = await call(
+      deliveryRouter.accept,
+      { deliveryId: "nonexistent" },
+      { context: driverCtx }
+    );
+
+    expect(result).toEqual({ status: "not_found" });
+  });
+
+  it("returns invalid_state when delivery is not in assigned status", async () => {
+    (db.query.delivery.findFirst as ReturnType<typeof mock>).mockResolvedValue({
+      id: "delivery_001",
+      orderId: "order_001",
+      driverId: "driver_001",
+      status: "in_transit",
+      pickupAt: null,
+      deliveredAt: null,
+      proofPhotoUrl: null,
+    });
+
+    const result = await call(
+      deliveryRouter.accept,
+      { deliveryId: "delivery_001" },
+      { context: driverCtx }
+    );
+
+    expect(result).toMatchObject({ status: "invalid_state" });
+  });
+
+  it("transitions from assigned to accepted", async () => {
+    (db.query.delivery.findFirst as ReturnType<typeof mock>)
+      // First call: validation finds assigned delivery
+      .mockResolvedValueOnce({
+        id: "delivery_001",
+        orderId: "order_001",
+        driverId: "driver_001",
+        status: "assigned",
+        pickupAt: null,
+        deliveredAt: null,
+        proofPhotoUrl: null,
+      })
+      // Second call: post-update returns delivery with accepted status
+      .mockResolvedValueOnce({
+        id: "delivery_001",
+        orderId: "order_001",
+        driverId: "driver_001",
+        status: "accepted",
+        pickupAt: null,
+        deliveredAt: null,
+        proofPhotoUrl: null,
+        order: {
+          id: "order_001",
+          customerId: "cust_001",
+          status: "pending",
+          pickupAddress: "Store",
+          deliveryAddress: "123 Rue de Rivoli, Paris",
+          notes: null,
+          lineItems: [],
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
+      });
+
+    const result = await call(
+      deliveryRouter.accept,
+      { deliveryId: "delivery_001" },
+      { context: driverCtx }
+    );
+
+    expect(result).toMatchObject({ status: "accepted" });
+    expect(result?.delivery?.status).toBe("accepted");
+  });
+
+  it("rejects empty delivery ID", async () => {
+    await expect(
+      call(deliveryRouter.accept, { deliveryId: "" }, { context: driverCtx })
+    ).rejects.toThrow();
+  });
+});
+
+// ==========================================================================
+// deliveries.markPickedUp
+// ==========================================================================
+
+describe("deliveries.markPickedUp", () => {
+  const driverCtx = {
+    session: mockDriverSession,
+    role: "driver",
+  };
+
+  it("rejects with UNAUTHORIZED (401) when no session", async () => {
+    await expect(
+      call(
+        deliveryRouter.markPickedUp,
+        { deliveryId: "delivery_001" },
+        { context: {} }
+      )
+    ).rejects.toHaveProperty("status", 401);
+  });
+
+  it("rejects with FORBIDDEN (403) when role is not driver", async () => {
+    await expect(
+      call(
+        deliveryRouter.markPickedUp,
+        { deliveryId: "delivery_001" },
+        { context: { session: mockSession, role: "customer_admin" } }
+      )
+    ).rejects.toHaveProperty("status", 403);
+  });
+
+  it("returns not_found when delivery does not exist", async () => {
+    (db.query.delivery.findFirst as ReturnType<typeof mock>).mockResolvedValue(
+      null
+    );
+
+    const result = await call(
+      deliveryRouter.markPickedUp,
+      { deliveryId: "nonexistent" },
+      { context: driverCtx }
+    );
+
+    expect(result).toEqual({ status: "not_found" });
+  });
+
+  it("returns invalid_state when delivery is not in accepted status", async () => {
+    (db.query.delivery.findFirst as ReturnType<typeof mock>).mockResolvedValue({
+      id: "delivery_001",
+      orderId: "order_001",
+      driverId: "driver_001",
+      status: "assigned",
+      pickupAt: null,
+      deliveredAt: null,
+      proofPhotoUrl: null,
+    });
+
+    const result = await call(
+      deliveryRouter.markPickedUp,
+      { deliveryId: "delivery_001" },
+      { context: driverCtx }
+    );
+
+    expect(result).toMatchObject({ status: "invalid_state" });
+  });
+
+  it("transitions from accepted to in_transit and sets pickupAt", async () => {
+    (db.query.delivery.findFirst as ReturnType<typeof mock>)
+      // First call: validation finds accepted delivery
+      .mockResolvedValueOnce({
+        id: "delivery_001",
+        orderId: "order_001",
+        driverId: "driver_001",
+        status: "accepted",
+        pickupAt: null,
+        deliveredAt: null,
+        proofPhotoUrl: null,
+      })
+      // Second call: post-update returns delivery with in_transit status
+      .mockResolvedValueOnce({
+        id: "delivery_001",
+        orderId: "order_001",
+        driverId: "driver_001",
+        status: "in_transit",
+        pickupAt: new Date(),
+        deliveredAt: null,
+        proofPhotoUrl: null,
+        order: {
+          id: "order_001",
+          customerId: "cust_001",
+          status: "pending",
+          pickupAddress: "Store",
+          deliveryAddress: "123 Rue de Rivoli, Paris",
+          notes: null,
+          lineItems: [],
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
+      });
+
+    const result = await call(
+      deliveryRouter.markPickedUp,
+      { deliveryId: "delivery_001" },
+      { context: driverCtx }
+    );
+
+    expect(result).toMatchObject({ status: "in_transit" });
+    expect(result?.delivery?.status).toBe("in_transit");
+  });
+
+  it("rejects empty delivery ID", async () => {
+    await expect(
+      call(
+        deliveryRouter.markPickedUp,
+        { deliveryId: "" },
+        { context: driverCtx }
+      )
+    ).rejects.toThrow();
+  });
+});
+
+// ==========================================================================
 // uploads.uploadProofPhoto
 // ==========================================================================
 

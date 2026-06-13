@@ -89,7 +89,11 @@ export const deliveryRouter = {
           eq(delivery.driverId, driverId)
         ),
         with: {
-          order: true,
+          order: {
+            with: {
+              customer: true,
+            },
+          },
         },
       });
 
@@ -99,11 +103,25 @@ export const deliveryRouter = {
 
       const orderRow = deliveryRow.order;
 
+      const pickupCoords = mockCoords(
+        `${orderRow.customerId}-pickup-${orderRow.pickupAddress}`
+      );
+      const deliveryCoords = mockCoords(
+        `${orderRow.customerId}-delivery-${orderRow.deliveryAddress}`
+      );
+
       return {
         id: deliveryRow.id,
         status: deliveryRow.status,
         proofPhotoUrl: deliveryRow.proofPhotoUrl,
+        pickupAt: deliveryRow.pickupAt,
+        deliveredAt: deliveryRow.deliveredAt,
+        pickupLat: pickupCoords[1],
+        pickupLng: pickupCoords[0],
+        deliveryLat: deliveryCoords[1],
+        deliveryLng: deliveryCoords[0],
         createdAt: orderRow.createdAt,
+        customerName: deliveryRow.order.customer?.name ?? null,
         order: {
           id: orderRow.id,
           status: orderRow.status,
@@ -114,6 +132,89 @@ export const deliveryRouter = {
           createdAt: orderRow.createdAt,
         },
       };
+    }),
+
+  /** Accept an assigned delivery — transitions assigned → accepted */
+  accept: driverProcedure
+    .input(
+      z.object({
+        deliveryId: z.string().min(1, "Delivery ID is required"),
+      })
+    )
+    .handler(async ({ context, input }) => {
+      const driverId = context.session.user.id;
+      const deliveryRow = await db.query.delivery.findFirst({
+        where: and(
+          eq(delivery.id, input.deliveryId),
+          eq(delivery.driverId, driverId)
+        ),
+      });
+
+      if (!deliveryRow) {
+        return { status: "not_found" as const };
+      }
+
+      if (deliveryRow.status !== "assigned") {
+        return {
+          status: "invalid_state" as const,
+          message: `Cannot accept delivery in status '${deliveryRow.status}'. Expected 'assigned'.`,
+        };
+      }
+
+      await db
+        .update(delivery)
+        .set({ status: "accepted" })
+        .where(eq(delivery.id, input.deliveryId));
+
+      const updated = await db.query.delivery.findFirst({
+        where: eq(delivery.id, input.deliveryId),
+        with: { order: true },
+      });
+
+      return { status: "accepted" as const, delivery: updated };
+    }),
+
+  /** Mark a delivery as picked up — transitions accepted → in_transit */
+  markPickedUp: driverProcedure
+    .input(
+      z.object({
+        deliveryId: z.string().min(1, "Delivery ID is required"),
+      })
+    )
+    .handler(async ({ context, input }) => {
+      const driverId = context.session.user.id;
+      const deliveryRow = await db.query.delivery.findFirst({
+        where: and(
+          eq(delivery.id, input.deliveryId),
+          eq(delivery.driverId, driverId)
+        ),
+      });
+
+      if (!deliveryRow) {
+        return { status: "not_found" as const };
+      }
+
+      if (deliveryRow.status !== "accepted") {
+        return {
+          status: "invalid_state" as const,
+          message: `Cannot mark delivery as picked up in status '${deliveryRow.status}'. Expected 'accepted'.`,
+        };
+      }
+
+      await db
+        .update(delivery)
+        .set({
+          status: "in_transit",
+          pickupAt: new Date(),
+        })
+        .where(eq(delivery.id, input.deliveryId));
+
+      const updated = await db.query.delivery.findFirst({
+        where: eq(delivery.id, input.deliveryId),
+        with: { order: true },
+      });
+
+      return { status: "in_transit" as const, delivery: updated };
     }),
 
   getDriverPosition: customerProcedure
