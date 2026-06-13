@@ -3,6 +3,7 @@ import { Button } from "@pèlerin-apps/ui/components/button";
 import { Input } from "@pèlerin-apps/ui/components/input";
 import { Label } from "@pèlerin-apps/ui/components/label";
 import { useForm } from "@tanstack/react-form";
+import { parseError } from "evlog";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import z from "zod";
@@ -36,7 +37,13 @@ export default function SignUpForm({
             toast.success("Sign up successful");
           },
           onError: (error) => {
-            toast.error(error.error.message || error.error.statusText);
+            const parsed = parseError(error.error);
+            toast.error(
+              parsed.message || error.error.statusText || "Failed to sign up",
+              {
+                description: parsed.why || parsed.fix || undefined,
+              }
+            );
           },
         }
       );
