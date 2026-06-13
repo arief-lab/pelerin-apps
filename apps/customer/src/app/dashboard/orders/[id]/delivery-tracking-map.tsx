@@ -6,6 +6,7 @@ import {
   MapControls,
   MapMarker,
   MapRoute,
+  MapZoom,
   MarkerContent,
   MarkerLabel,
 } from "@pèlerin-apps/ui/components/ui/map";
@@ -187,7 +188,9 @@ export default function DeliveryTrackingMap({
         )}
 
         {/* Map controls */}
-        <MapControls showZoom />
+        <MapControls>
+          <MapZoom />
+        </MapControls>
       </MapComponent>
     </div>
   );

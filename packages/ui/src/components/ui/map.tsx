@@ -755,20 +755,12 @@ function MarkerLabel({
 }
 
 interface MapControlsProps {
+  /** Control slot components (MapZoom, MapCompass, MapLocate, MapFullscreen) */
+  children?: ReactNode;
   /** Additional CSS classes for the controls container */
   className?: string;
-  /** Callback with user coordinates when located */
-  onLocate?: (coords: { longitude: number; latitude: number }) => void;
   /** Position of the controls on the map (default: "bottom-right") */
   position?: "top-left" | "top-right" | "bottom-left" | "bottom-right";
-  /** Show compass button to reset bearing (default: false) */
-  showCompass?: boolean;
-  /** Show fullscreen toggle button (default: false) */
-  showFullscreen?: boolean;
-  /** Show locate button to find user's location (default: false) */
-  showLocate?: boolean;
-  /** Show zoom in/out buttons (default: true) */
-  showZoom?: boolean;
 }
 
 const positionClasses = {
@@ -778,6 +770,36 @@ const positionClasses = {
   "bottom-right": "bottom-10 right-2",
 };
 
+/**
+ * Container for map control buttons. Renders children (MapZoom, MapCompass,
+ * MapLocate, MapFullscreen) at the specified position using slot-based composition.
+ *
+ * @example
+ * <MapControls position="top-right">
+ *   <MapZoom />
+ *   <MapCompass />
+ *   <MapLocate onLocate={(c) => console.log(c)} />
+ * </MapControls>
+ */
+function MapControls({
+  position = "bottom-right",
+  className,
+  children,
+}: MapControlsProps) {
+  return (
+    <div
+      className={cn(
+        "absolute z-10 flex flex-col gap-1.5",
+        positionClasses[position],
+        className
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
+/** A group of buttons rendered together in a single rounded container. */
 function ControlGroup({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex flex-col overflow-hidden rounded-md border border-border bg-background shadow-sm [&>button:not(:last-child)]:border-border [&>button:not(:last-child)]:border-b">
@@ -786,6 +808,7 @@ function ControlGroup({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** A single map control button with consistent sizing, hover, and focus styles. */
 function ControlButton({
   onClick,
   label,
@@ -816,17 +839,9 @@ function ControlButton({
   );
 }
 
-function MapControls({
-  position = "bottom-right",
-  showZoom = true,
-  showCompass = false,
-  showLocate = false,
-  showFullscreen = false,
-  className,
-  onLocate,
-}: MapControlsProps) {
+/** Zoom in / zoom out buttons. */
+function MapZoom() {
   const { map } = useMap();
-  const [waitingForLocation, setWaitingForLocation] = useState(false);
 
   const handleZoomIn = useCallback(() => {
     map?.zoomTo(map.getZoom() + 1, { duration: 300 });
@@ -836,9 +851,41 @@ function MapControls({
     map?.zoomTo(map.getZoom() - 1, { duration: 300 });
   }, [map]);
 
+  return (
+    <ControlGroup>
+      <ControlButton label="Zoom in" onClick={handleZoomIn}>
+        <Plus className="size-4" />
+      </ControlButton>
+      <ControlButton label="Zoom out" onClick={handleZoomOut}>
+        <Minus className="size-4" />
+      </ControlButton>
+    </ControlGroup>
+  );
+}
+
+/** Compass button to reset bearing to north. */
+function MapCompass() {
+  const { map } = useMap();
+
   const handleResetBearing = useCallback(() => {
     map?.resetNorthPitch({ duration: 300 });
   }, [map]);
+
+  return (
+    <ControlGroup>
+      <CompassButton onClick={handleResetBearing} />
+    </ControlGroup>
+  );
+}
+
+/** Locate button to find the user's current location. */
+function MapLocate({
+  onLocate,
+}: {
+  onLocate?: (coords: { longitude: number; latitude: number }) => void;
+}) {
+  const { map } = useMap();
+  const [waitingForLocation, setWaitingForLocation] = useState(false);
 
   const handleLocate = useCallback(() => {
     setWaitingForLocation(true);
@@ -865,6 +912,27 @@ function MapControls({
     }
   }, [map, onLocate]);
 
+  return (
+    <ControlGroup>
+      <ControlButton
+        disabled={waitingForLocation}
+        label="Find my location"
+        onClick={handleLocate}
+      >
+        {waitingForLocation ? (
+          <Loader2 className="size-4 animate-spin" />
+        ) : (
+          <Locate className="size-4" />
+        )}
+      </ControlButton>
+    </ControlGroup>
+  );
+}
+
+/** Toggle fullscreen button. */
+function MapFullscreen() {
+  const { map } = useMap();
+
   const handleFullscreen = useCallback(() => {
     const container = map?.getContainer();
     if (!container) {
@@ -878,51 +946,11 @@ function MapControls({
   }, [map]);
 
   return (
-    <div
-      className={cn(
-        "absolute z-10 flex flex-col gap-1.5",
-        positionClasses[position],
-        className
-      )}
-    >
-      {showZoom && (
-        <ControlGroup>
-          <ControlButton label="Zoom in" onClick={handleZoomIn}>
-            <Plus className="size-4" />
-          </ControlButton>
-          <ControlButton label="Zoom out" onClick={handleZoomOut}>
-            <Minus className="size-4" />
-          </ControlButton>
-        </ControlGroup>
-      )}
-      {showCompass && (
-        <ControlGroup>
-          <CompassButton onClick={handleResetBearing} />
-        </ControlGroup>
-      )}
-      {showLocate && (
-        <ControlGroup>
-          <ControlButton
-            disabled={waitingForLocation}
-            label="Find my location"
-            onClick={handleLocate}
-          >
-            {waitingForLocation ? (
-              <Loader2 className="size-4 animate-spin" />
-            ) : (
-              <Locate className="size-4" />
-            )}
-          </ControlButton>
-        </ControlGroup>
-      )}
-      {showFullscreen && (
-        <ControlGroup>
-          <ControlButton label="Toggle fullscreen" onClick={handleFullscreen}>
-            <Maximize className="size-4" />
-          </ControlButton>
-        </ControlGroup>
-      )}
-    </div>
+    <ControlGroup>
+      <ControlButton label="Toggle fullscreen" onClick={handleFullscreen}>
+        <Maximize className="size-4" />
+      </ControlButton>
+    </ControlGroup>
   );
 }
 
@@ -1977,13 +2005,19 @@ function MapClusterLayer<
 
 export type { MapArcDatum, MapArcEvent, MapRef, MapViewport };
 export {
+  ControlButton,
+  ControlGroup,
   Map,
   MapArc,
   MapClusterLayer,
+  MapCompass,
   MapControls,
+  MapFullscreen,
+  MapLocate,
   MapMarker,
   MapPopup,
   MapRoute,
+  MapZoom,
   MarkerContent,
   MarkerLabel,
   MarkerPopup,
