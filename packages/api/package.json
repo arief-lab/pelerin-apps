@@ -10,6 +10,7 @@
     }
   },
   "scripts": {
+    "lint": "ultracite check",
     "test": "bun test"
   },
   "dependencies": {

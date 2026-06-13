@@ -2120,7 +2120,7 @@ function MapClusterLayer<P extends GeoJsonProperties = GeoJsonProperties>({
   return null;
 }
 
-export type { MapArcDatum, MapArcEvent, MapRef, MapViewport };
+export type { MapArcDatum, MapArcEvent, MapRef, MapStyleOption, MapViewport };
 export {
   ControlButton,
   ControlGroup,

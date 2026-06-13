@@ -9,7 +9,9 @@
       "default": "./src/*.ts"
     }
   },
-  "scripts": {},
+  "scripts": {
+    "lint": "ultracite check"
+  },
   "dependencies": {
     "@pèlerin-apps/db": "workspace:*",
     "@pèlerin-apps/env": "workspace:*",
