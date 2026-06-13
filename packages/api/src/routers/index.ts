@@ -8,7 +8,9 @@ import { driverRouter } from "./drivers";
 import { inventoryRouter } from "./inventory";
 import { notificationRouter } from "./notifications";
 import { orderRouter } from "./orders";
+import { revenueRouter } from "./revenue";
 import { storefrontRouter } from "./storefront";
+import { uploadRouter } from "./uploads";
 
 export const appRouter = {
   healthCheck: publicProcedure.handler(() => "OK"),
@@ -23,7 +25,9 @@ export const appRouter = {
   inventory: inventoryRouter,
   notifications: notificationRouter,
   orders: orderRouter,
+  revenue: revenueRouter,
   storefront: storefrontRouter,
+  uploads: uploadRouter,
 };
 
 export type AppRouter = typeof appRouter;
