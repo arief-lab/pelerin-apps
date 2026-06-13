@@ -1,4 +1,3 @@
-import { ORPCError } from "@orpc/server";
 import { customer, db, user } from "@pèlerin-apps/db";
 import { eq, ilike, type SQL } from "drizzle-orm";
 import { z } from "zod";
@@ -45,11 +44,11 @@ export const customerRouter = {
         ownerName: z.string().min(2, "Name must be at least 2 characters"),
       })
     )
-    .handler(async ({ input }) => {
+    .handler(async ({ input, errors }) => {
       const slug = generateSlug(input.storeName);
 
       if (!slug) {
-        throw new ORPCError("BAD_REQUEST", {
+        throw errors.BAD_REQUEST({
           message:
             "Could not generate a valid store URL from that name. Please use a different name with at least one letter or number.",
         });
@@ -60,7 +59,7 @@ export const customerRouter = {
       });
 
       if (existingEmail) {
-        throw new ORPCError("CONFLICT", {
+        throw errors.CONFLICT({
           message:
             "An account with this email already exists. Please sign in instead.",
         });
@@ -71,7 +70,7 @@ export const customerRouter = {
       });
 
       if (existing) {
-        throw new ORPCError("CONFLICT", {
+        throw errors.CONFLICT({
           message:
             "A store with this name already exists. Please choose a different name.",
         });

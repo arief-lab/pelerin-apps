@@ -27,7 +27,7 @@ export const driverRouter = {
           or(
             ilike(user.name, `%${input.search}%`),
             ilike(user.email, `%${input.search}%`)
-          )!
+          ) as SQL<unknown>
         );
       }
 
@@ -105,7 +105,7 @@ export const driverRouter = {
         email: z.string().email("Invalid email address"),
       })
     )
-    .handler(async ({ context, input }) => {
+    .handler(async ({ context, input, errors }) => {
       // Check if a driver with this email already exists for this customer
       const existingDriver = await db.query.user.findFirst({
         where: and(
@@ -116,10 +116,9 @@ export const driverRouter = {
       });
 
       if (existingDriver) {
-        return {
-          status: "already_exists" as const,
+        throw errors.CONFLICT({
           message: "A driver with this email already exists.",
-        };
+        });
       }
 
       // Check for existing invite — delete if expired, return if still valid
@@ -137,6 +136,7 @@ export const driverRouter = {
             .delete(driverInvite)
             .where(eq(driverInvite.id, existingInvite.id));
         } else {
+          // Return the existing invite info — client shows UI to copy link
           return {
             status: "already_invited" as const,
             inviteId: existingInvite.id,
@@ -170,7 +170,7 @@ export const driverRouter = {
         driverId: z.string().min(1),
       })
     )
-    .handler(async ({ context, input }) => {
+    .handler(async ({ context, input, errors }) => {
       // Verify the driver belongs to this customer
       const driver = await db.query.user.findFirst({
         where: and(
@@ -181,7 +181,7 @@ export const driverRouter = {
       });
 
       if (!driver) {
-        return { status: "not_found" as const };
+        throw errors.NOT_FOUND({ message: "Driver not found" });
       }
 
       // Check no active deliveries
@@ -194,10 +194,9 @@ export const driverRouter = {
       });
 
       if (activeDelivery) {
-        return {
-          status: "has_active_deliveries" as const,
+        throw errors.FORBIDDEN({
           message: "Cannot remove driver with active deliveries.",
-        };
+        });
       }
 
       // Remove: set customer_id to null
@@ -211,7 +210,7 @@ export const driverRouter = {
 
   revokeInvite: customerProcedure
     .input(z.object({ inviteId: z.string().min(1) }))
-    .handler(async ({ context, input }) => {
+    .handler(async ({ context, input, errors }) => {
       const invite = await db.query.driverInvite.findFirst({
         where: and(
           eq(driverInvite.id, input.inviteId),
@@ -220,7 +219,7 @@ export const driverRouter = {
       });
 
       if (!invite) {
-        return { status: "not_found" as const };
+        throw errors.NOT_FOUND({ message: "Invite not found" });
       }
 
       await db.delete(driverInvite).where(eq(driverInvite.id, input.inviteId));
@@ -234,7 +233,7 @@ export const driverRouter = {
         token: z.string().min(1),
       })
     )
-    .handler(async ({ input }) => {
+    .handler(async ({ input, errors }) => {
       const invite = await db.query.driverInvite.findFirst({
         where: eq(driverInvite.token, input.token),
         with: {
@@ -243,11 +242,11 @@ export const driverRouter = {
       });
 
       if (!invite) {
-        return { status: "not_found" as const };
+        throw errors.NOT_FOUND({ message: "Invite not found" });
       }
 
       if (invite.expiresAt < new Date()) {
-        return { status: "expired" as const };
+        throw errors.BAD_REQUEST({ message: "Invite has expired" });
       }
 
       return {

@@ -16,7 +16,7 @@ export const uploadRouter = {
         photoUrl: z.string().url("Must be a valid URL"),
       })
     )
-    .handler(async ({ context, input }) => {
+    .handler(async ({ context, input, errors }) => {
       const deliveryRecord = await db.query.delivery.findFirst({
         where: and(
           eq(delivery.id, input.deliveryId),
@@ -25,11 +25,10 @@ export const uploadRouter = {
       });
 
       if (!deliveryRecord) {
-        return {
-          status: "not_found" as const,
+        throw errors.NOT_FOUND({
           message:
             "Delivery not found or you are not assigned to this delivery.",
-        };
+        });
       }
 
       await db

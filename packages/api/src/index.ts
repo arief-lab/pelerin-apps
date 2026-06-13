@@ -1,14 +1,20 @@
-import { ORPCError, os } from "@orpc/server";
+import { os } from "@orpc/server";
 
 import type { Context } from "./context";
 
-export const o = os.$context<Context>();
+export const o = os.$context<Context>().errors({
+  UNAUTHORIZED: {},
+  FORBIDDEN: {},
+  NOT_FOUND: {},
+  CONFLICT: {},
+  BAD_REQUEST: {},
+});
 
 export const publicProcedure = o;
 
-const requireAuth = o.middleware(({ context, next }) => {
+const requireAuth = o.middleware(({ context, next, errors }) => {
   if (!context.session?.user) {
-    throw new ORPCError("UNAUTHORIZED");
+    throw errors.UNAUTHORIZED();
   }
   return next({
     context: {
@@ -19,9 +25,9 @@ const requireAuth = o.middleware(({ context, next }) => {
 
 export const protectedProcedure = publicProcedure.use(requireAuth);
 
-const requireCustomer = o.middleware(({ context, next }) => {
+const requireCustomer = o.middleware(({ context, next, errors }) => {
   if (!context.customer) {
-    throw new ORPCError("UNAUTHORIZED", {
+    throw errors.UNAUTHORIZED({
       message: "This procedure requires a Customer context",
     });
   }
@@ -35,12 +41,12 @@ const requireCustomer = o.middleware(({ context, next }) => {
 export const customerProcedure = protectedProcedure.use(requireCustomer);
 
 const requireRole = (...roles: string[]) =>
-  o.middleware(({ context, next }) => {
+  o.middleware(({ context, next, errors }) => {
     if (!context.role) {
-      throw new ORPCError("FORBIDDEN");
+      throw errors.FORBIDDEN();
     }
     if (!roles.includes(context.role)) {
-      throw new ORPCError("FORBIDDEN", {
+      throw errors.FORBIDDEN({
         message: `Role '${context.role}' is not allowed. Required: ${roles.join(", ")}.`,
       });
     }

@@ -30,7 +30,7 @@ export const orderRouter = {
           or(
             ilike(order.pickupAddress, `%${input.search}%`),
             ilike(order.deliveryAddress, `%${input.search}%`)
-          )!
+          ) as SQL<unknown>
         );
       }
 
@@ -141,7 +141,7 @@ export const orderRouter = {
         driverId: z.string().min(1),
       })
     )
-    .handler(async ({ context, input }) => {
+    .handler(async ({ context, input, errors }) => {
       // Verify order belongs to this customer
       const existingOrder = await db.query.order.findFirst({
         where: (order, { eq, and }) =>
@@ -152,7 +152,9 @@ export const orderRouter = {
       });
 
       if (!existingOrder) {
-        return { status: "order_not_found" as const };
+        throw errors.NOT_FOUND({
+          message: "Order not found",
+        });
       }
 
       // Verify driver belongs to this customer
@@ -166,7 +168,9 @@ export const orderRouter = {
       });
 
       if (!driver) {
-        return { status: "driver_not_found" as const };
+        throw errors.NOT_FOUND({
+          message: "Driver not found",
+        });
       }
 
       // Find the linked delivery record
@@ -175,7 +179,9 @@ export const orderRouter = {
       });
 
       if (!deliveryRow) {
-        return { status: "no_delivery" as const };
+        throw errors.BAD_REQUEST({
+          message: "No delivery record found for this order",
+        });
       }
 
       // Update delivery with driver and set status to assigned

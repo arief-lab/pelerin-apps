@@ -270,10 +270,12 @@ export const storefrontRouter = {
         notes: z.string().optional(),
       })
     )
-    .handler(async ({ context, input }) => {
+    .handler(async ({ context, input, errors }) => {
       const customer = context.subdomainCustomer;
       if (!customer) {
-        return { status: "no_store" as const };
+        throw errors.NOT_FOUND({
+          message: "Store not found",
+        });
       }
 
       // Validate all items exist, are available, and belong to this customer
@@ -284,16 +286,18 @@ export const storefrontRouter = {
       });
 
       if (foundItems.length !== itemIds.length) {
-        return { status: "invalid_items" as const };
+        throw errors.BAD_REQUEST({
+          message: "Some items in your cart are no longer available",
+        });
       }
 
       // Check all items are available
       const unavailableItem = foundItems.find((i) => !i.available);
       if (unavailableItem) {
-        return {
-          status: "item_unavailable" as const,
-          itemName: unavailableItem.name,
-        };
+        throw errors.BAD_REQUEST({
+          message: `"${unavailableItem.name}" is no longer available`,
+          data: { itemName: unavailableItem.name },
+        });
       }
 
       // Build line items with resolved names and prices

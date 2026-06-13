@@ -141,7 +141,7 @@ export const deliveryRouter = {
         deliveryId: z.string().min(1, "Delivery ID is required"),
       })
     )
-    .handler(async ({ context, input }) => {
+    .handler(async ({ context, input, errors }) => {
       const driverId = context.session.user.id;
       const deliveryRow = await db.query.delivery.findFirst({
         where: and(
@@ -151,14 +151,15 @@ export const deliveryRouter = {
       });
 
       if (!deliveryRow) {
-        return { status: "not_found" as const };
+        throw errors.NOT_FOUND({
+          message: "Delivery not found",
+        });
       }
 
       if (deliveryRow.status !== "assigned") {
-        return {
-          status: "invalid_state" as const,
+        throw errors.BAD_REQUEST({
           message: `Cannot accept delivery in status '${deliveryRow.status}'. Expected 'assigned'.`,
-        };
+        });
       }
 
       await db
@@ -181,7 +182,7 @@ export const deliveryRouter = {
         deliveryId: z.string().min(1, "Delivery ID is required"),
       })
     )
-    .handler(async ({ context, input }) => {
+    .handler(async ({ context, input, errors }) => {
       const driverId = context.session.user.id;
       const deliveryRow = await db.query.delivery.findFirst({
         where: and(
@@ -191,14 +192,15 @@ export const deliveryRouter = {
       });
 
       if (!deliveryRow) {
-        return { status: "not_found" as const };
+        throw errors.NOT_FOUND({
+          message: "Delivery not found",
+        });
       }
 
       if (deliveryRow.status !== "accepted") {
-        return {
-          status: "invalid_state" as const,
+        throw errors.BAD_REQUEST({
           message: `Cannot mark delivery as picked up in status '${deliveryRow.status}'. Expected 'accepted'.`,
-        };
+        });
       }
 
       await db
