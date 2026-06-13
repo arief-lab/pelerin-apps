@@ -1,6 +1,4 @@
-// biome-ignore lint/style/noBarrelFile: Barrel file for re-exporting schema tables, required by Drizzle
-// biome-ignore lint/style/noNamespaceImport: Re-exported for convenience in db package
-// biome-ignore lint/style/noFilenameConvention: Schema files use snake_case matching table names
+// biome-ignore lint/performance/noBarrelFile: Barrel file for re-exporting schema tables, required by Drizzle
 export * from "./auth";
 export * from "./customer";
 export * from "./delivery";

@@ -176,7 +176,7 @@ function getViewport(map: MapLibreGL.Map): MapViewport {
   };
 }
 
-// biome-ignore lint/style/noShadowRestrictedNames: Map is the canonical component name
+// biome-ignore lint/suspicious/noShadowRestrictedNames: Map is the canonical component name
 const Map = function Map({
   children,
   className,
@@ -214,6 +214,9 @@ const Map = function Map({
   // Expose the map instance to the parent component
   useImperativeHandle(ref, () => mapInstance as MapLibreGL.Map, [mapInstance]);
 
+  const propsRef = useRef(props);
+  propsRef.current = props;
+
   const clearStyleTimeout = useCallback(() => {
     if (styleTimeoutRef.current) {
       clearTimeout(styleTimeoutRef.current);
@@ -238,7 +241,7 @@ const Map = function Map({
       attributionControl: {
         compact: true,
       },
-      ...props,
+      ...propsRef.current,
       ...viewport,
     });
 
@@ -279,10 +282,8 @@ const Map = function Map({
       setIsStyleLoaded(false);
       setMapInstance(null);
     };
-    // biome-ignore lint/correctness/useExhaustiveDependencies: Initialization effect intentionally depends on these values via refs
   }, [
     viewport,
-    props,
     projection,
     resolvedTheme,
     mapStyles.light,
@@ -485,8 +486,6 @@ function MapMarker({
     return () => {
       marker.remove();
     };
-
-    // biome-ignore lint/correctness/useExhaustiveDependencies: map is stable; addTo/remove are refs
   }, [map, marker.remove, marker.addTo]);
 
   if (
@@ -605,7 +604,6 @@ function MarkerPopup({
     return () => {
       marker.setPopup(null);
     };
-    // biome-ignore lint/correctness/useExhaustiveDependencies: map/container are stable; popup methods are refs
   }, [map, popup.setDOMContent, popup, container, marker.setPopup]);
 
   if (popup.isOpen()) {
@@ -663,7 +661,7 @@ function MarkerTooltip({
     }).setMaxWidth("none");
 
     return tooltipInstance;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // biome-ignore lint/correctness/useExhaustiveDependencies: popupOptions is spread into Popup constructor; changes synced manually
   }, [popupOptions]);
 
   useEffect(() => {
@@ -686,7 +684,6 @@ function MarkerTooltip({
       marker.getElement()?.removeEventListener("mouseleave", handleMouseLeave);
       tooltip.remove();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     map,
     container,

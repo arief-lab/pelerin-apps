@@ -16,8 +16,6 @@ import { type FormEvent, useState } from "react";
 
 import { orpc } from "@/utils/orpc";
 
-type TodoId = number;
-
 function renderTodoList(
   todos: ReturnType<typeof useQuery>,
   toggleMutation: ReturnType<typeof useMutation>,
@@ -32,9 +30,7 @@ function renderTodoList(
   }
 
   if (todos.data?.length === 0) {
-    return (
-      <p className="py-4 text-center">No todos yet. Add one above!</p>
-    );
+    return <p className="py-4 text-center">No todos yet. Add one above!</p>;
   }
 
   return (
@@ -49,7 +45,10 @@ function renderTodoList(
               checked={todo.completed}
               id={`todo-${todo.id}`}
               onCheckedChange={() =>
-                toggleMutation.mutate({ id: todo.id, completed: !todo.completed })
+                toggleMutation.mutate({
+                  id: todo.id,
+                  completed: !todo.completed,
+                })
               }
             />
             <label
@@ -105,14 +104,6 @@ export default function TodosPage() {
     if (newTodoText.trim()) {
       createMutation.mutate({ text: newTodoText });
     }
-  };
-
-  const handleToggleTodo = (id: TodoId, completed: boolean) => {
-    toggleMutation.mutate({ id, completed: !completed });
-  };
-
-  const handleDeleteTodo = (id: TodoId) => {
-    deleteMutation.mutate({ id });
   };
 
   return (

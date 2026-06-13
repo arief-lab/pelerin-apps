@@ -1,5 +1,5 @@
 import { createDb } from "@pèlerin-apps/db";
-// biome-ignore lint/style/noNamespaceImport: Required by BetterAuth Drizzle adapter for schema registration
+// biome-ignore lint/performance/noNamespaceImport: Required by BetterAuth Drizzle adapter for schema registration
 import * as schema from "@pèlerin-apps/db/schema/auth";
 import { env } from "@pèlerin-apps/env/server";
 import { betterAuth } from "better-auth";

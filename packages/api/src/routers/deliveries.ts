@@ -8,9 +8,9 @@ function hashToFloat(str: string): number {
   let hash = 0;
   for (let i = 0; i < str.length; i++) {
     const char = str.charCodeAt(i);
-    // biome-ignore lint/style/noBitwiseOperators: Intentional bitwise hash for deterministic float generation
+    // biome-ignore lint/suspicious/noBitwiseOperators: Intentional bitwise hash for deterministic float generation
     hash = (hash << 5) - hash + char;
-    // biome-ignore lint/style/noBitwiseOperators: Intentional bitwise int32 conversion
+    // biome-ignore lint/suspicious/noBitwiseOperators: Intentional bitwise int32 conversion
     hash |= 0; // Convert to 32-bit int
   }
   return Math.abs(hash) / 0x7f_ff_ff_ff;
