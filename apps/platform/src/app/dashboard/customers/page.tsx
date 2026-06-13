@@ -1,17 +1,16 @@
 "use client";
 
-import { Button } from "@pèlerin-apps/ui/components/button";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
 } from "@pèlerin-apps/ui/components/card";
+import { ErrorDisplay } from "@pèlerin-apps/ui/components/error-display";
 import { Input } from "@pèlerin-apps/ui/components/input";
 import { Skeleton } from "@pèlerin-apps/ui/components/skeleton";
 import { useQuery } from "@tanstack/react-query";
 import {
-  AlertTriangle,
   ArrowLeft,
   ExternalLink,
   ImageIcon,
@@ -84,15 +83,11 @@ export default function CustomersPage() {
           search={search}
           sort={sort}
         />
-        <div className="flex flex-col items-center gap-4 py-12">
-          <AlertTriangle className="h-8 w-8 text-destructive" />
-          <p className="text-center text-muted-foreground text-sm">
-            {customersQuery.error?.message ?? "Failed to load stores."}
-          </p>
-          <Button onClick={() => customersQuery.refetch()} variant="outline">
-            Retry
-          </Button>
-        </div>
+        <ErrorDisplay
+          error={customersQuery.error}
+          onRetry={() => customersQuery.refetch()}
+          variant="card"
+        />
       </div>
     );
   }

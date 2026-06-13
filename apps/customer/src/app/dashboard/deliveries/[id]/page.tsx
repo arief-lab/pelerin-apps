@@ -7,10 +7,11 @@ import {
   CardHeader,
   CardTitle,
 } from "@pèlerin-apps/ui/components/card";
+import { ErrorDisplay } from "@pèlerin-apps/ui/components/error-display";
 import { Skeleton } from "@pèlerin-apps/ui/components/skeleton";
 import { cn } from "@pèlerin-apps/ui/lib/utils";
 import { useQuery } from "@tanstack/react-query";
-import { AlertTriangle, ArrowLeft, MapPin, Package } from "lucide-react";
+import { ArrowLeft, MapPin, Package } from "lucide-react";
 import Link from "next/link";
 import { use } from "react";
 import { orpc } from "@/utils/orpc";
@@ -52,15 +53,11 @@ function DeliveryDetailClient({ deliveryId }: { deliveryId: string }) {
 
   if (deliveryQuery.isError && !deliveryQuery.isPending) {
     return (
-      <div className="flex flex-col items-center gap-4 py-12">
-        <AlertTriangle className="h-8 w-8 text-destructive" />
-        <p className="text-center text-muted-foreground text-sm">
-          {deliveryQuery.error?.message ?? "Failed to load delivery."}
-        </p>
-        <Button onClick={() => deliveryQuery.refetch()} variant="outline">
-          Retry
-        </Button>
-      </div>
+      <ErrorDisplay
+        error={deliveryQuery.error}
+        onRetry={() => deliveryQuery.refetch()}
+        variant="card"
+      />
     );
   }
 

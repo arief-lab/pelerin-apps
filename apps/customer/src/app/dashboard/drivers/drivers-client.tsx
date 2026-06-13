@@ -2,20 +2,13 @@
 
 import { Button } from "@pèlerin-apps/ui/components/button";
 import { Card, CardContent } from "@pèlerin-apps/ui/components/card";
+import { ErrorDisplay } from "@pèlerin-apps/ui/components/error-display";
 import { Input } from "@pèlerin-apps/ui/components/input";
 import { Label } from "@pèlerin-apps/ui/components/label";
 import { PaginationControls } from "@pèlerin-apps/ui/components/pagination-controls";
 import { Skeleton } from "@pèlerin-apps/ui/components/skeleton";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  AlertTriangle,
-  Copy,
-  MailPlus,
-  Search,
-  Trash2,
-  Users,
-  X,
-} from "lucide-react";
+import { Copy, MailPlus, Search, Trash2, Users, X } from "lucide-react";
 import {
   parseAsBoolean,
   parseAsInteger,
@@ -25,7 +18,6 @@ import {
 } from "nuqs";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-
 import { orpc } from "@/utils/orpc";
 
 // ---------------------------------------------------------------------------
@@ -60,24 +52,6 @@ function EmptyState({ onInvite }: { onInvite: () => void }) {
   );
 }
 
-function ErrorState({
-  message,
-  onRetry,
-}: {
-  message: string;
-  onRetry: () => void;
-}) {
-  return (
-    <div className="flex flex-col items-center gap-4 py-12">
-      <AlertTriangle className="h-8 w-8 text-destructive" />
-      <p className="text-center text-muted-foreground text-sm">{message}</p>
-      <Button onClick={onRetry} variant="outline">
-        Retry
-      </Button>
-    </div>
-  );
-}
-
 type InviteResult =
   | { status: "invited"; inviteId: string; token: string }
   | { status: "already_invited"; inviteId: string; token: string }
@@ -86,7 +60,7 @@ type InviteResult =
 
 interface InviteDriverFormProps {
   inviteEmail: string;
-  inviteError: string | null;
+  inviteError: unknown;
   inviteIsError: boolean;
   inviteIsPending: boolean;
   inviteResult: InviteResult | undefined;
@@ -148,7 +122,7 @@ function InviteDriverForm({
           </div>
 
           {inviteIsError && (
-            <p className="text-red-500 text-sm">{inviteError}</p>
+            <ErrorDisplay error={inviteError} variant="inline" />
           )}
         </form>
 
@@ -524,9 +498,10 @@ export default function DriversClient() {
           search={search}
           status={status}
         />
-        <ErrorState
-          message={driversQuery.error?.message ?? "Failed to load drivers."}
+        <ErrorDisplay
+          error={driversQuery.error}
           onRetry={() => driversQuery.refetch()}
+          variant="card"
         />
       </div>
     );
@@ -612,11 +587,7 @@ export default function DriversClient() {
       {showInviteForm && (
         <InviteDriverForm
           inviteEmail={inviteEmail}
-          inviteError={
-            inviteMutation.isError
-              ? (inviteMutation.error?.message ?? "Something went wrong.")
-              : null
-          }
+          inviteError={inviteMutation.isError ? inviteMutation.error : null}
           inviteIsError={inviteMutation.isError}
           inviteIsPending={inviteMutation.isPending}
           inviteResult={inviteMutation.data as InviteResult | undefined}

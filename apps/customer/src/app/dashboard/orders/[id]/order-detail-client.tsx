@@ -7,6 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@pèlerin-apps/ui/components/card";
+import { ErrorDisplay } from "@pèlerin-apps/ui/components/error-display";
 import {
   Select,
   SelectContent,
@@ -17,7 +18,7 @@ import {
 import { Skeleton } from "@pèlerin-apps/ui/components/skeleton";
 import { cn } from "@pèlerin-apps/ui/lib/utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, ArrowLeft, Loader2, User } from "lucide-react";
+import { ArrowLeft, Loader2, User } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -141,7 +142,7 @@ function AssignDriverSection({
           </Button>
         </div>
       )}
-      {assignError && <p className="text-red-500 text-sm">{assignError}</p>}
+      {assignError && <ErrorDisplay error={assignError} variant="inline" />}
     </div>
   );
 }
@@ -231,15 +232,11 @@ export default function OrderDetailClient({ orderId }: OrderDetailClientProps) {
 
   if (orderQuery.isError && !orderQuery.isPending) {
     return (
-      <div className="flex flex-col items-center gap-4 py-12">
-        <AlertTriangle className="h-8 w-8 text-destructive" />
-        <p className="text-center text-muted-foreground text-sm">
-          {orderQuery.error?.message ?? "Failed to load order."}
-        </p>
-        <Button onClick={() => orderQuery.refetch()} variant="outline">
-          Retry
-        </Button>
-      </div>
+      <ErrorDisplay
+        error={orderQuery.error}
+        onRetry={() => orderQuery.refetch()}
+        variant="card"
+      />
     );
   }
 

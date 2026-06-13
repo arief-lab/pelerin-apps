@@ -7,20 +7,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@pèlerin-apps/ui/components/card";
+import { ErrorDisplay } from "@pèlerin-apps/ui/components/error-display";
 import { Skeleton } from "@pèlerin-apps/ui/components/skeleton";
 import { cn } from "@pèlerin-apps/ui/lib/utils";
 import { useQuery } from "@tanstack/react-query";
 import type { LucideIcon } from "lucide-react";
-import {
-  AlertTriangle,
-  Boxes,
-  CreditCard,
-  Package,
-  Plus,
-  Truck,
-} from "lucide-react";
+import { Boxes, CreditCard, Package, Plus, Truck } from "lucide-react";
 import Link from "next/link";
-
 import { orpc } from "@/utils/orpc";
 
 interface DashboardOverviewProps {
@@ -72,7 +65,7 @@ function StatCard({
 }
 
 interface RecentOrdersListProps {
-  errorMessage?: string;
+  error?: unknown;
   isError: boolean;
   isLoading: boolean;
   onRetry: () => void;
@@ -89,23 +82,11 @@ function RecentOrdersList({
   orders,
   isLoading,
   isError,
-  errorMessage,
+  error,
   onRetry,
 }: RecentOrdersListProps) {
   if (isError) {
-    return (
-      <Card>
-        <CardContent className="flex flex-col items-center gap-3 py-8">
-          <AlertTriangle className="h-8 w-8 text-destructive" />
-          <p className="text-center text-muted-foreground text-sm">
-            {errorMessage ?? "Failed to load orders."}
-          </p>
-          <Button onClick={onRetry} variant="outline">
-            Retry
-          </Button>
-        </CardContent>
-      </Card>
-    );
+    return <ErrorDisplay error={error} onRetry={onRetry} variant="card" />;
   }
 
   if (isLoading) {
@@ -283,7 +264,7 @@ export default function DashboardOverview({
       <div>
         <h2 className="mb-3 font-semibold text-lg">Recent Orders</h2>
         <RecentOrdersList
-          errorMessage={ordersQuery.error?.message}
+          error={ordersQuery.error}
           isError={ordersError}
           isLoading={ordersQuery.isPending}
           onRetry={() => ordersQuery.refetch()}

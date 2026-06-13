@@ -1,6 +1,7 @@
 "use client";
 
 import { authClient } from "@pèlerin-apps/auth/auth-client";
+import { ErrorDisplay } from "@pèlerin-apps/ui/components/error-display";
 import { useQuery } from "@tanstack/react-query";
 import { ClipboardList, PackageOpen } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -61,11 +62,7 @@ export default function HistoryPage() {
 
         {/* Error */}
         {history.isError && (
-          <div className="flex flex-col items-center gap-3 rounded-xl border bg-card p-8 text-center">
-            <p className="text-red-500 text-sm">
-              {history.error?.message || "Failed to load history"}
-            </p>
-          </div>
+          <ErrorDisplay error={history.error} variant="card" />
         )}
 
         {/* Empty */}

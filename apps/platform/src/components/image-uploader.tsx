@@ -10,6 +10,7 @@ import {
   CardTitle,
 } from "@pèlerin-apps/ui/components/card";
 import { generateReactHelpers } from "@uploadthing/react";
+import { createError, parseError } from "evlog";
 import {
   CheckCircle2,
   Copy,
@@ -95,7 +96,13 @@ export default function ImageUploader({
       const fileUrl = uploadResult[0]?.url;
 
       if (!fileUrl) {
-        throw new Error("No URL returned from upload service.");
+        throw createError({
+          code: "upload/failed",
+          message: "No URL returned from upload service.",
+          status: 500,
+          why: "The upload service completed successfully but did not provide a file URL.",
+          fix: "Try uploading again. If the problem persists, contact support.",
+        });
       }
 
       onUrlChange(fileUrl);
@@ -103,10 +110,13 @@ export default function ImageUploader({
       setPreviewUrl(null);
       toast.success(`${label} uploaded successfully.`);
     } catch (err) {
+      const parsed = parseError(err);
       setError(
-        err instanceof Error ? err.message : "Upload failed. Please try again."
+        parsed.message || parsed.why || "Upload failed. Please try again."
       );
-      toast.error(`${label} upload failed.`);
+      toast.error(parsed.message || `${label} upload failed.`, {
+        description: parsed.why || parsed.fix || undefined,
+      });
     } finally {
       setIsUploading(false);
     }

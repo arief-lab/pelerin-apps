@@ -2,15 +2,11 @@
 
 import { authClient } from "@pèlerin-apps/auth/auth-client";
 import { Button } from "@pèlerin-apps/ui/components/button";
+import { ErrorDisplay } from "@pèlerin-apps/ui/components/error-display";
 import { Skeleton } from "@pèlerin-apps/ui/components/skeleton";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import {
-  AlertTriangle,
-  ArrowRight,
-  MapPin,
-  Package,
-  RefreshCw,
-} from "lucide-react";
+import { parseError } from "evlog";
+import { ArrowRight, MapPin, Package } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import DeliveryMiniMap from "@/components/delivery-mini-map";
@@ -42,7 +38,8 @@ export default function DeliveryDetailInner({
         toast.success("Delivery accepted!");
       },
       onError: (error) => {
-        toast.error(error.message || "Failed to accept delivery.");
+        const parsed = parseError(error);
+        toast.error(parsed.message || "Failed to accept delivery.");
       },
     })
   );
@@ -54,7 +51,8 @@ export default function DeliveryDetailInner({
         toast.success("Marked as picked up! Head to delivery.");
       },
       onError: (error) => {
-        toast.error(error.message || "Failed to mark as picked up.");
+        const parsed = parseError(error);
+        toast.error(parsed.message || "Failed to mark as picked up.");
       },
     })
   );
@@ -89,16 +87,11 @@ export default function DeliveryDetailInner({
   // Error state
   if (delivery.isError) {
     return (
-      <div className="flex flex-col items-center gap-4 p-12 text-center">
-        <AlertTriangle className="h-10 w-10 text-destructive" />
-        <p className="text-muted-foreground text-sm">
-          {delivery.error?.message || "Failed to load delivery details."}
-        </p>
-        <Button onClick={() => delivery.refetch()} variant="outline">
-          <RefreshCw className="mr-2 h-4 w-4" />
-          Retry
-        </Button>
-      </div>
+      <ErrorDisplay
+        error={delivery.error}
+        onRetry={() => delivery.refetch()}
+        variant="card"
+      />
     );
   }
 

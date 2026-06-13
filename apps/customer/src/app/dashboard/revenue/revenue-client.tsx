@@ -7,20 +7,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@pèlerin-apps/ui/components/card";
+import { ErrorDisplay } from "@pèlerin-apps/ui/components/error-display";
 import { Input } from "@pèlerin-apps/ui/components/input";
 import { Label } from "@pèlerin-apps/ui/components/label";
 import { Skeleton } from "@pèlerin-apps/ui/components/skeleton";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import {
-  AlertTriangle,
-  CreditCard,
-  Download,
-  FileDown,
-  ShoppingBag,
-} from "lucide-react";
+import { CreditCard, Download, FileDown, ShoppingBag } from "lucide-react";
 import { parseAsString, useQueryState } from "nuqs";
 import { toast } from "sonner";
-
 import { orpc } from "@/utils/orpc";
 
 function shortId(id: string): string {
@@ -280,17 +274,11 @@ export default function RevenueClient() {
           onDateFromChange={setDateFrom}
           onDateToChange={setDateTo}
         />
-        <Card>
-          <CardContent className="flex flex-col items-center gap-4 py-12">
-            <AlertTriangle className="h-8 w-8 text-destructive" />
-            <p className="text-center text-muted-foreground text-sm">
-              {revenueQuery.error?.message ?? "Failed to load revenue data."}
-            </p>
-            <Button onClick={() => revenueQuery.refetch()} variant="outline">
-              Retry
-            </Button>
-          </CardContent>
-        </Card>
+        <ErrorDisplay
+          error={revenueQuery.error}
+          onRetry={() => revenueQuery.refetch()}
+          variant="card"
+        />
       </div>
     );
   }

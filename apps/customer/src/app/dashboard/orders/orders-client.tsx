@@ -2,12 +2,13 @@
 
 import { Button } from "@pèlerin-apps/ui/components/button";
 import { Card, CardContent } from "@pèlerin-apps/ui/components/card";
+import { ErrorDisplay } from "@pèlerin-apps/ui/components/error-display";
 import { Input } from "@pèlerin-apps/ui/components/input";
 import { PaginationControls } from "@pèlerin-apps/ui/components/pagination-controls";
 import { Skeleton } from "@pèlerin-apps/ui/components/skeleton";
 import { cn } from "@pèlerin-apps/ui/lib/utils";
 import { useQuery } from "@tanstack/react-query";
-import { AlertTriangle, Boxes, Plus, Search, X } from "lucide-react";
+import { Boxes, Plus, Search, X } from "lucide-react";
 import Link from "next/link";
 import {
   parseAsInteger,
@@ -15,7 +16,6 @@ import {
   parseAsStringLiteral,
   useQueryState,
 } from "nuqs";
-
 import { orpc } from "@/utils/orpc";
 
 const ORDER_SKELETONS = ["ol-a", "ol-b", "ol-c", "ol-d"] as const;
@@ -338,15 +338,11 @@ export default function OrdersClient() {
           search={search}
           status={status}
         />
-        <div className="flex flex-col items-center gap-4 py-12">
-          <AlertTriangle className="h-8 w-8 text-destructive" />
-          <p className="text-center text-muted-foreground text-sm">
-            {ordersQuery.error?.message ?? "Failed to load orders."}
-          </p>
-          <Button onClick={() => ordersQuery.refetch()} variant="outline">
-            Retry
-          </Button>
-        </div>
+        <ErrorDisplay
+          error={ordersQuery.error}
+          onRetry={() => ordersQuery.refetch()}
+          variant="card"
+        />
       </div>
     );
   }

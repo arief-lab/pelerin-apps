@@ -7,12 +7,12 @@ import {
   CardHeader,
   CardTitle,
 } from "@pèlerin-apps/ui/components/card";
+import { ErrorDisplay } from "@pèlerin-apps/ui/components/error-display";
 import { Input } from "@pèlerin-apps/ui/components/input";
 import { Label } from "@pèlerin-apps/ui/components/label";
 import { Textarea } from "@pèlerin-apps/ui/components/textarea";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
-  AlertTriangle,
   ArrowLeft,
   CheckCircle,
   Minus,
@@ -271,12 +271,11 @@ export default function CartClient(_props: CartClientProps) {
               </div>
 
               {placeOrderMutation.isError && (
-                <div className="flex items-center gap-2 rounded-md bg-destructive/10 px-4 py-3">
-                  <AlertTriangle className="h-4 w-4 shrink-0 text-destructive" />
-                  <p className="text-destructive text-sm">
-                    {placeOrderMutation.error?.message ??
-                      "Failed to place order. Please try again."}
-                  </p>
+                <div className="rounded-md bg-destructive/10 px-4 py-3">
+                  <ErrorDisplay
+                    error={placeOrderMutation.error}
+                    variant="inline"
+                  />
                 </div>
               )}
 

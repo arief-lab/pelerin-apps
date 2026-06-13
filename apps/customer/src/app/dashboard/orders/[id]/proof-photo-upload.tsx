@@ -11,6 +11,7 @@ import {
 } from "@pèlerin-apps/ui/components/card";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { generateReactHelpers } from "@uploadthing/react";
+import { createError, parseError } from "evlog";
 import { Camera, CheckCircle2, Loader2, Upload, X } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useRef, useState } from "react";
@@ -109,7 +110,13 @@ export default function ProofPhotoUpload({
       const fileUrl = uploadResult[0]?.url;
 
       if (!fileUrl) {
-        throw new Error("No URL returned from upload service.");
+        throw createError({
+          code: "upload/failed",
+          message: "No URL returned from upload service.",
+          status: 500,
+          why: "The upload service completed successfully but did not provide a file URL.",
+          fix: "Try uploading again. If the problem persists, contact support.",
+        });
       }
 
       setUploadState("saving");
@@ -127,13 +134,14 @@ export default function ProofPhotoUpload({
         queryKey: orpc.orders.getById.key({ input: { id: orderId } }),
       });
     } catch (error) {
+      const parsed = parseError(error);
       setUploadState("error");
       setErrorMessage(
-        error instanceof Error
-          ? error.message
-          : "Upload failed. Please try again."
+        parsed.message || parsed.why || "Upload failed. Please try again."
       );
-      toast.error("Photo upload failed. Please try again.");
+      toast.error(parsed.message || "Photo upload failed.", {
+        description: parsed.why || parsed.fix || undefined,
+      });
     }
   }, [selectedFile, deliveryId, orderId, saveMutation, queryClient]);
 

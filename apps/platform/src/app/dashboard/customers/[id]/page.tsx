@@ -1,9 +1,10 @@
 "use client";
 
 import { Button } from "@pèlerin-apps/ui/components/button";
+import { ErrorDisplay } from "@pèlerin-apps/ui/components/error-display";
 import { Skeleton } from "@pèlerin-apps/ui/components/skeleton";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, ArrowLeft, Store } from "lucide-react";
+import { ArrowLeft, Store } from "lucide-react";
 import Link from "next/link";
 import { use } from "react";
 import { toast } from "sonner";
@@ -107,15 +108,11 @@ function CustomerDetailClient({ customerId }: { customerId: string }) {
 
   if (configQuery.isError && !configQuery.isPending) {
     return (
-      <div className="flex flex-col items-center gap-4 py-12">
-        <AlertTriangle className="h-8 w-8 text-destructive" />
-        <p className="text-center text-muted-foreground text-sm">
-          {configQuery.error?.message ?? "Failed to load storefront config."}
-        </p>
-        <Button onClick={() => configQuery.refetch()} variant="outline">
-          Retry
-        </Button>
-      </div>
+      <ErrorDisplay
+        error={configQuery.error}
+        onRetry={() => configQuery.refetch()}
+        variant="card"
+      />
     );
   }
 

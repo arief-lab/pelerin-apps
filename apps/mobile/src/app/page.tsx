@@ -1,6 +1,7 @@
 "use client";
 
 import { authClient } from "@pèlerin-apps/auth/auth-client";
+import { ErrorDisplay } from "@pèlerin-apps/ui/components/error-display";
 import { useQuery } from "@tanstack/react-query";
 import { PackageOpen } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -77,18 +78,11 @@ function DeliveryList() {
 
           {/* Error state */}
           {deliveries.isError && (
-            <div className="flex flex-col items-center gap-3 rounded-xl border bg-card p-8 text-center">
-              <p className="text-red-500 text-sm">
-                {deliveries.error?.message || "Failed to load deliveries"}
-              </p>
-              <button
-                className="rounded-lg bg-primary px-4 py-2 font-medium text-primary-foreground text-sm"
-                onClick={handleRefresh}
-                type="button"
-              >
-                Retry
-              </button>
-            </div>
+            <ErrorDisplay
+              error={deliveries.error}
+              onRetry={handleRefresh}
+              variant="card"
+            />
           )}
 
           {/* Empty state */}

@@ -1,6 +1,7 @@
 "use client";
 
 import { authClient } from "@pèlerin-apps/auth/auth-client";
+import { ErrorDisplay } from "@pèlerin-apps/ui/components/error-display";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -214,10 +215,11 @@ export default function RegisterClient({
       />
 
       {registerMutation.isError && (
-        <p className="mt-4 text-center text-red-500 text-sm">
-          {registerMutation.error?.message ??
-            "Something went wrong. Please try again."}
-        </p>
+        <ErrorDisplay
+          className="mt-4 text-center"
+          error={registerMutation.error}
+          variant="inline"
+        />
       )}
 
       <p className="mt-6 text-center text-muted-foreground text-sm">

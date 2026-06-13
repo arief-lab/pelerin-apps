@@ -7,6 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@pèlerin-apps/ui/components/card";
+import { ErrorDisplay } from "@pèlerin-apps/ui/components/error-display";
 import { Input } from "@pèlerin-apps/ui/components/input";
 import { Label } from "@pèlerin-apps/ui/components/label";
 import { Skeleton } from "@pèlerin-apps/ui/components/skeleton";
@@ -15,7 +16,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-
 import { orpc } from "@/utils/orpc";
 
 export default function StorefrontConfigClient() {
@@ -84,21 +84,16 @@ export default function StorefrontConfigClient() {
 
   if (hasError) {
     return (
-      <div className="flex flex-col items-center gap-4 py-12">
-        <p className="text-red-500 text-sm">
-          Failed to load storefront settings. Please try again.
-        </p>
-        <Button
-          onClick={() =>
-            queryClient.invalidateQueries({
-              queryKey: orpc.storefront.getConfigForAdmin.key(),
-            })
-          }
-          variant="outline"
-        >
-          Retry
-        </Button>
-      </div>
+      <ErrorDisplay
+        error={configQuery.error}
+        message="Failed to load storefront settings."
+        onRetry={() =>
+          queryClient.invalidateQueries({
+            queryKey: orpc.storefront.getConfigForAdmin.key(),
+          })
+        }
+        variant="card"
+      />
     );
   }
 
@@ -195,10 +190,7 @@ export default function StorefrontConfigClient() {
             </div>
 
             {updateMutation.isError && (
-              <p className="text-red-500 text-sm">
-                {updateMutation.error?.message ??
-                  "Failed to save. Please try again."}
-              </p>
+              <ErrorDisplay error={updateMutation.error} variant="inline" />
             )}
           </CardContent>
         </Card>

@@ -2,6 +2,7 @@
 
 import { Button } from "@pèlerin-apps/ui/components/button";
 import { Card, CardContent } from "@pèlerin-apps/ui/components/card";
+import { ErrorDisplay } from "@pèlerin-apps/ui/components/error-display";
 import { Input } from "@pèlerin-apps/ui/components/input";
 import { Label } from "@pèlerin-apps/ui/components/label";
 import { PaginationControls } from "@pèlerin-apps/ui/components/pagination-controls";
@@ -10,7 +11,7 @@ import { Textarea } from "@pèlerin-apps/ui/components/textarea";
 import { cn } from "@pèlerin-apps/ui/lib/utils";
 import { useForm } from "@tanstack/react-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, Pencil, Plus, Search, Trash2, X } from "lucide-react";
+import { Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import Image from "next/image";
 import {
   parseAsInteger,
@@ -21,7 +22,6 @@ import {
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
-
 import { orpc } from "@/utils/orpc";
 
 interface InventoryFormValues {
@@ -211,7 +211,7 @@ function InventoryForm({
           </div>
 
           {mutationError && (
-            <p className="text-red-500 text-sm">{mutationError}</p>
+            <ErrorDisplay error={mutationError} variant="inline" />
           )}
         </form>
       </CardContent>
@@ -695,15 +695,11 @@ export default function InventoryClient() {
             <h1 className="font-bold text-2xl tracking-tight">Inventory</h1>
           </div>
         </div>
-        <div className="flex flex-col items-center gap-4 py-12">
-          <AlertTriangle className="h-8 w-8 text-destructive" />
-          <p className="text-center text-muted-foreground text-sm">
-            {inventoryQuery.error?.message ?? "Failed to load inventory."}
-          </p>
-          <Button onClick={() => inventoryQuery.refetch()} variant="outline">
-            Retry
-          </Button>
-        </div>
+        <ErrorDisplay
+          error={inventoryQuery.error}
+          onRetry={() => inventoryQuery.refetch()}
+          variant="card"
+        />
       </div>
     );
   }

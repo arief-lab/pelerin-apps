@@ -1,10 +1,10 @@
 "use client";
 
+import { ErrorDisplay } from "@pèlerin-apps/ui/components/error-display";
 import { useMutation } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-
 import { orpc } from "@/utils/orpc";
 
 import OrderForm from "./order-form";
@@ -50,10 +50,11 @@ export default function OrderClient() {
       />
 
       {createOrderMutation.isError && (
-        <p className="mt-4 text-center text-red-500 text-sm">
-          {createOrderMutation.error?.message ??
-            "Something went wrong. Please try again."}
-        </p>
+        <ErrorDisplay
+          className="mt-4 text-center"
+          error={createOrderMutation.error}
+          variant="inline"
+        />
       )}
 
       <p className="mt-6 text-center text-muted-foreground text-sm">

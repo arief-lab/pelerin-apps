@@ -1,18 +1,17 @@
 "use client";
 
-import { Button } from "@pèlerin-apps/ui/components/button";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
 } from "@pèlerin-apps/ui/components/card";
+import { ErrorDisplay } from "@pèlerin-apps/ui/components/error-display";
 import { Skeleton } from "@pèlerin-apps/ui/components/skeleton";
 import { cn } from "@pèlerin-apps/ui/lib/utils";
 import { useQuery } from "@tanstack/react-query";
-import { AlertTriangle, Camera, MapPin, Package } from "lucide-react";
+import { Camera, MapPin, Package } from "lucide-react";
 import Link from "next/link";
-
 import { orpc } from "@/utils/orpc";
 
 const statusConfig: Record<string, { label: string; classes: string }> = {
@@ -76,15 +75,11 @@ export default function DriverDeliveriesPage() {
 
   if (deliveriesQuery.isError && !deliveriesQuery.isPending) {
     return (
-      <div className="flex flex-col items-center gap-4 py-12">
-        <AlertTriangle className="h-8 w-8 text-destructive" />
-        <p className="text-center text-muted-foreground text-sm">
-          {deliveriesQuery.error?.message ?? "Failed to load deliveries."}
-        </p>
-        <Button onClick={() => deliveriesQuery.refetch()} variant="outline">
-          Retry
-        </Button>
-      </div>
+      <ErrorDisplay
+        error={deliveriesQuery.error}
+        onRetry={() => deliveriesQuery.refetch()}
+        variant="card"
+      />
     );
   }
 
