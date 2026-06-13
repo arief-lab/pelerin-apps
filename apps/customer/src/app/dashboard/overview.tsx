@@ -178,12 +178,16 @@ function RecentOrdersList({
 export default function DashboardOverview({
   userName,
 }: DashboardOverviewProps) {
-  const ordersQuery = useQuery(orpc.orders.list.queryOptions());
+  const ordersQuery = useQuery(
+    orpc.orders.list.queryOptions({
+      input: { page: 1, pageSize: 5 },
+    })
+  );
   const inventoryQuery = useQuery(orpc.inventory.list.queryOptions());
   const driversQuery = useQuery(orpc.drivers.list.queryOptions());
 
-  const orders = ordersQuery.data ?? [];
-  const inventory = inventoryQuery.data ?? [];
+  const orders = ordersQuery.data?.orders ?? [];
+  const inventory = inventoryQuery.data?.items ?? [];
   const drivers = driversQuery.data?.drivers ?? [];
 
   const ordersError = ordersQuery.isError && !ordersQuery.isPending;

@@ -1,70 +1,103 @@
 import { db, driverInvite, user } from "@pèlerin-apps/db";
-import { and, eq } from "drizzle-orm";
+import { and, eq, ilike, or, type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { customerProcedure, publicProcedure } from "../index";
 
 export const driverRouter = {
-  list: customerProcedure.handler(async ({ context }) => {
-    // List active drivers (users with role='driver' and this customerId)
-    const drivers = await db.query.user.findMany({
-      where: and(
+  list: customerProcedure
+    .input(
+      z
+        .object({
+          search: z.string().max(200).optional(),
+          page: z.number().int().min(1).optional(),
+          pageSize: z.number().int().min(1).max(100).optional(),
+        })
+        .optional()
+    )
+    .handler(async ({ context, input }) => {
+      // Build conditions for driver filtering
+      const conditions: SQL<unknown>[] = [
         eq(user.customerId, context.customer.id),
-        eq(user.role, "driver")
-      ),
-      columns: {
-        id: true,
-        name: true,
-        email: true,
-        createdAt: true,
-      },
-      orderBy: (user, { desc }) => desc(user.createdAt),
-    });
+        eq(user.role, "driver"),
+      ];
 
-    // Fetch pending invites for this customer
-    const invites = await db.query.driverInvite.findMany({
-      where: eq(driverInvite.customerId, context.customer.id),
-      orderBy: (invite, { desc }) => desc(invite.createdAt),
-    });
+      if (input?.search) {
+        conditions.push(
+          or(
+            ilike(user.name, `%${input.search}%`),
+            ilike(user.email, `%${input.search}%`)
+          )!
+        );
+      }
 
-    // Get delivery counts per driver
-    const driverIds = drivers.map((d) => d.id);
-    const countByDriver = new Map<string, number>();
+      const where = and(...conditions);
 
-    if (driverIds.length > 0) {
-      const deliveryCounts = await db.query.delivery.findMany({
-        where: (delivery, { inArray }) => inArray(delivery.driverId, driverIds),
-        columns: {
-          driverId: true,
-          id: true,
-        },
-      });
+      // Parallel: fetch paginated drivers + count + invites
+      const [drivers, countResult, invites] = await Promise.all([
+        db.query.user.findMany({
+          where: () => where,
+          columns: {
+            id: true,
+            name: true,
+            email: true,
+            createdAt: true,
+          },
+          orderBy: (user, { desc }) => desc(user.createdAt),
+          ...(input?.page && input?.pageSize
+            ? {
+                limit: input.pageSize,
+                offset: (input.page - 1) * input.pageSize,
+              }
+            : {}),
+        }),
+        db.select({ count: sql<number>`count(*)` }).from(user).where(where),
+        db.query.driverInvite.findMany({
+          where: eq(driverInvite.customerId, context.customer.id),
+          orderBy: (invite, { desc }) => desc(invite.createdAt),
+        }),
+      ]);
 
-      for (const d of deliveryCounts) {
-        if (d.driverId) {
-          countByDriver.set(
-            d.driverId,
-            (countByDriver.get(d.driverId) ?? 0) + 1
-          );
+      // Get delivery counts per driver
+      const driverIds = drivers.map((d) => d.id);
+      const countByDriver = new Map<string, number>();
+
+      if (driverIds.length > 0) {
+        const deliveryCounts = await db.query.delivery.findMany({
+          where: (delivery, { inArray }) =>
+            inArray(delivery.driverId, driverIds),
+          columns: {
+            driverId: true,
+            id: true,
+          },
+        });
+
+        for (const d of deliveryCounts) {
+          if (d.driverId) {
+            countByDriver.set(
+              d.driverId,
+              (countByDriver.get(d.driverId) ?? 0) + 1
+            );
+          }
         }
       }
-    }
 
-    return {
-      drivers: drivers.map((d) => ({
-        ...d,
-        status: "active" as const,
-        deliveryCount: countByDriver.get(d.id) ?? 0,
-      })),
-      invites: invites.map((inv) => ({
-        id: inv.id,
-        email: inv.email,
-        token: inv.token,
-        status: "invited" as const,
-        createdAt: inv.createdAt,
-      })),
-    };
-  }),
+      return {
+        drivers: drivers.map((d) => ({
+          ...d,
+          status: "active" as const,
+          deliveryCount: countByDriver.get(d.id) ?? 0,
+        })),
+        total: Number(countResult[0]?.count ?? 0),
+        invites: invites.map((inv) => ({
+          id: inv.id,
+          email: inv.email,
+          token: inv.token,
+          status: "invited" as const,
+          createdAt: inv.createdAt,
+        })),
+      };
+    }),
 
   invite: customerProcedure
     .input(

@@ -1,5 +1,5 @@
 import { db, inventoryItem } from "@pèlerin-apps/db";
-import { and, eq } from "drizzle-orm";
+import { and, eq, ilike, or, type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { customerProcedure } from "../index";
@@ -10,24 +10,53 @@ export const inventoryRouter = {
       z
         .object({
           available: z.boolean().optional(),
+          search: z.string().max(200).optional(),
+          page: z.number().int().min(1).optional(),
+          pageSize: z.number().int().min(1).max(100).optional(),
         })
         .optional()
     )
     .handler(async ({ context, input }) => {
-      const where =
-        input?.available === undefined
-          ? eq(inventoryItem.customerId, context.customer.id)
-          : and(
-              eq(inventoryItem.customerId, context.customer.id),
-              eq(inventoryItem.available, input.available)
-            );
+      const conditions: SQL<unknown>[] = [
+        eq(inventoryItem.customerId, context.customer.id),
+      ];
 
-      const rows = await db.query.inventoryItem.findMany({
-        where: () => where,
-        orderBy: (inventoryItem, { desc }) => desc(inventoryItem.createdAt),
-      });
+      if (input?.available !== undefined) {
+        conditions.push(eq(inventoryItem.available, input.available));
+      }
 
-      return rows;
+      if (input?.search) {
+        conditions.push(
+          or(
+            ilike(inventoryItem.name, `%${input.search}%`),
+            ilike(inventoryItem.description, `%${input.search}%`)
+          )!
+        );
+      }
+
+      const where = and(...conditions);
+
+      const [rows, countResult] = await Promise.all([
+        db.query.inventoryItem.findMany({
+          where: () => where,
+          orderBy: (inventoryItem, { desc }) => desc(inventoryItem.createdAt),
+          ...(input?.page && input?.pageSize
+            ? {
+                limit: input.pageSize,
+                offset: (input.page - 1) * input.pageSize,
+              }
+            : {}),
+        }),
+        db
+          .select({ count: sql<number>`count(*)` })
+          .from(inventoryItem)
+          .where(where),
+      ]);
+
+      return {
+        items: rows,
+        total: Number(countResult[0]?.count ?? 0),
+      };
     }),
 
   create: customerProcedure

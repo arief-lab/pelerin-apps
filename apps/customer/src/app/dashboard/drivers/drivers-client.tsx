@@ -6,8 +6,25 @@ import { Input } from "@pèlerin-apps/ui/components/input";
 import { Label } from "@pèlerin-apps/ui/components/label";
 import { Skeleton } from "@pèlerin-apps/ui/components/skeleton";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, Copy, MailPlus, Trash2, Users, X } from "lucide-react";
-import { useState } from "react";
+import {
+  AlertTriangle,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  MailPlus,
+  Search,
+  Trash2,
+  Users,
+  X,
+} from "lucide-react";
+import {
+  parseAsBoolean,
+  parseAsInteger,
+  parseAsString,
+  parseAsStringLiteral,
+  useQueryState,
+} from "nuqs";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { orpc } from "@/utils/orpc";
@@ -356,17 +373,132 @@ function InviteCard({
 }
 
 // ---------------------------------------------------------------------------
+// Pagination sub-component
+// ---------------------------------------------------------------------------
+
+function PaginationControls({
+  currentPage,
+  totalPages,
+  onPageChange,
+}: {
+  currentPage: number;
+  totalPages: number;
+  onPageChange: (page: number) => void;
+}) {
+  const pageNumbers = useMemo(() => {
+    const delta = 2;
+    const start = Math.max(1, currentPage - delta);
+    const end = Math.min(totalPages, currentPage + delta);
+    return Array.from({ length: end - start + 1 }, (_, i) => start + i);
+  }, [currentPage, totalPages]);
+
+  return (
+    <div className="flex items-center justify-center gap-1">
+      <Button
+        disabled={currentPage <= 1}
+        onClick={() => onPageChange(currentPage - 1)}
+        size="sm"
+        variant="outline"
+      >
+        <ChevronLeft className="h-4 w-4" />
+      </Button>
+
+      {pageNumbers[0] > 1 && (
+        <>
+          <Button
+            className="min-w-[2rem]"
+            onClick={() => onPageChange(1)}
+            size="sm"
+            variant="outline"
+          >
+            1
+          </Button>
+          {pageNumbers[0] > 2 && (
+            <span className="px-1 text-muted-foreground">…</span>
+          )}
+        </>
+      )}
+
+      {pageNumbers.map((p) => (
+        <Button
+          className="min-w-[2rem]"
+          key={p}
+          onClick={() => onPageChange(p)}
+          size="sm"
+          variant={p === currentPage ? "default" : "outline"}
+        >
+          {p}
+        </Button>
+      ))}
+
+      {pageNumbers[pageNumbers.length - 1] < totalPages && (
+        <>
+          {pageNumbers[pageNumbers.length - 1] < totalPages - 1 && (
+            <span className="px-1 text-muted-foreground">…</span>
+          )}
+          <Button
+            className="min-w-[2rem]"
+            onClick={() => onPageChange(totalPages)}
+            size="sm"
+            variant="outline"
+          >
+            {totalPages}
+          </Button>
+        </>
+      )}
+
+      <Button
+        disabled={currentPage >= totalPages}
+        onClick={() => onPageChange(currentPage + 1)}
+        size="sm"
+        variant="outline"
+      >
+        <ChevronRight className="h-4 w-4" />
+      </Button>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Main component
 // ---------------------------------------------------------------------------
 
 export default function DriversClient() {
   const queryClient = useQueryClient();
-  const [showInviteForm, setShowInviteForm] = useState(false);
   const [inviteEmail, setInviteEmail] = useState("");
   const [removeConfirmId, setRemoveConfirmId] = useState<string | null>(null);
   const [revokeConfirmId, setRevokeConfirmId] = useState<string | null>(null);
 
-  const driversQuery = useQuery(orpc.drivers.list.queryOptions());
+  const [showInviteForm, setShowInviteForm] = useQueryState(
+    "invite",
+    parseAsBoolean.withDefault(false).withOptions({ clearOnDefault: true })
+  );
+  const [search, setSearch] = useQueryState(
+    "q",
+    parseAsString
+      .withDefault("")
+      .withOptions({ clearOnDefault: true, throttleMs: 400 })
+  );
+  const [status, setStatus] = useQueryState(
+    "status",
+    parseAsStringLiteral(["", "active", "invited"] as const)
+      .withDefault("")
+      .withOptions({ clearOnDefault: true })
+  );
+  const [page, setPage] = useQueryState(
+    "page",
+    parseAsInteger.withDefault(1).withOptions({ clearOnDefault: true })
+  );
+
+  const driversQuery = useQuery(
+    orpc.drivers.list.queryOptions({
+      input: {
+        search: search || undefined,
+        page,
+        pageSize: 10,
+      },
+    })
+  );
   const inviteMutation = useMutation(orpc.drivers.invite.mutationOptions());
   const removeMutation = useMutation(orpc.drivers.remove.mutationOptions());
   const revokeMutation = useMutation(
@@ -375,14 +507,40 @@ export default function DriversClient() {
 
   const data = driversQuery.data;
   const drivers = data?.drivers ?? [];
+  const total = data?.total ?? 0;
   const invites = data?.invites ?? [];
+
+  // Status-based filtering (active vs invited view)
+  const filteredDrivers = useMemo(() => {
+    if (status === "invited") {
+      return [];
+    }
+    return drivers;
+  }, [drivers, status]);
+
+  const filteredInvites = useMemo(() => {
+    if (status === "active") {
+      return [];
+    }
+    let result = invites;
+    if (search) {
+      const q = search.toLowerCase();
+      result = result.filter((inv) => inv.email.toLowerCase().includes(q));
+    }
+    return result;
+  }, [invites, search, status]);
+
+  const totalPages = Math.max(1, Math.ceil(total / 10));
+  const safePage = Math.min(Math.max(1, page), totalPages);
+
+  const isFiltered = !!search || !!status;
+  const filteredTotal = filteredDrivers.length + filteredInvites.length;
+  const totalDrivers = total + invites.length;
 
   const isMutating =
     inviteMutation.isPending ||
     removeMutation.isPending ||
     revokeMutation.isPending;
-
-  const totalDrivers = drivers.length + invites.length;
 
   function copyInviteLink(token: string) {
     const base = window.location.origin;
@@ -446,10 +604,18 @@ export default function DriversClient() {
     return (
       <div className="space-y-6">
         <Header
+          filteredTotal={filteredTotal}
           hasInviteForm={showInviteForm}
           invitesCount={invites.length}
+          isFiltered={isFiltered}
           onOpenForm={() => setShowInviteForm(true)}
           totalDrivers={totalDrivers}
+        />
+        <DriversFilterBar
+          onSearchChange={setSearch}
+          onStatusChange={setStatus}
+          search={search}
+          status={status}
         />
         <ErrorState
           message={driversQuery.error?.message ?? "Failed to load drivers."}
@@ -464,23 +630,33 @@ export default function DriversClient() {
     return (
       <div className="space-y-6">
         <Header
+          filteredTotal={filteredTotal}
           hasInviteForm={showInviteForm}
           invitesCount={invites.length}
+          isFiltered={isFiltered}
           onOpenForm={() => setShowInviteForm(true)}
           totalDrivers={totalDrivers}
+        />
+        <DriversFilterBar
+          onSearchChange={setSearch}
+          onStatusChange={setStatus}
+          search={search}
+          status={status}
         />
         <LoadingSkeletons />
       </div>
     );
   }
 
-  // Early return: empty state
-  if (totalDrivers === 0 && !showInviteForm) {
+  // Early return: empty state (no data at all, no filters active)
+  if (totalDrivers === 0 && !showInviteForm && !isFiltered) {
     return (
       <div className="space-y-6">
         <Header
+          filteredTotal={filteredTotal}
           hasInviteForm={showInviteForm}
           invitesCount={invites.length}
+          isFiltered={isFiltered}
           onOpenForm={() => setShowInviteForm(true)}
           totalDrivers={totalDrivers}
         />
@@ -493,11 +669,38 @@ export default function DriversClient() {
   return (
     <div className="space-y-6">
       <Header
+        filteredTotal={filteredTotal}
         hasInviteForm={showInviteForm}
         invitesCount={invites.length}
+        isFiltered={isFiltered}
         onOpenForm={() => setShowInviteForm(true)}
         totalDrivers={totalDrivers}
       />
+
+      <DriversFilterBar
+        onSearchChange={(v) => {
+          setSearch(v);
+          setPage(1);
+        }}
+        onStatusChange={setStatus}
+        search={search}
+        status={status}
+      />
+
+      {/* Filtered empty state */}
+      {isFiltered && filteredTotal === 0 && (
+        <Card>
+          <CardContent className="flex flex-col items-center gap-3 py-12">
+            <Search className="h-8 w-8 text-muted-foreground" />
+            <p className="text-muted-foreground">
+              No drivers match your filters.
+            </p>
+            <p className="text-muted-foreground text-xs">
+              Try adjusting your search or clearing the filters.
+            </p>
+          </CardContent>
+        </Card>
+      )}
 
       {showInviteForm && (
         <InviteDriverForm
@@ -523,7 +726,7 @@ export default function DriversClient() {
       )}
 
       <div className="space-y-2">
-        {drivers.map((driver) => (
+        {filteredDrivers.map((driver) => (
           <DriverCard
             driver={driver}
             isRemoving={removeMutation.isPending}
@@ -535,7 +738,7 @@ export default function DriversClient() {
           />
         ))}
 
-        {invites.map((invite) => (
+        {filteredInvites.map((invite) => (
           <InviteCard
             invite={invite}
             isRevoking={revokeMutation.isPending}
@@ -548,6 +751,87 @@ export default function DriversClient() {
           />
         ))}
       </div>
+
+      {!driversQuery.isPending && totalPages > 1 && (
+        <PaginationControls
+          currentPage={safePage}
+          onPageChange={(p) => setPage(p)}
+          totalPages={totalPages}
+        />
+      )}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Filter bar
+// ---------------------------------------------------------------------------
+
+function DriversFilterBar({
+  search,
+  status,
+  onSearchChange,
+  onStatusChange,
+}: {
+  search: string;
+  status: string;
+  onSearchChange: (v: string) => void;
+  onStatusChange: (v: "" | "active" | "invited") => void;
+}) {
+  return (
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      {/* Search */}
+      <div className="relative max-w-sm flex-1">
+        <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          className="pr-8 pl-9"
+          onChange={(e) => onSearchChange(e.target.value)}
+          placeholder="Search by name or email…"
+          type="text"
+          value={search}
+        />
+        {search && (
+          <button
+            className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-0.5 text-muted-foreground transition-colors hover:text-foreground"
+            onClick={() => onSearchChange("")}
+            type="button"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        )}
+      </div>
+
+      {/* Status filter chips */}
+      <div className="flex flex-wrap gap-1.5">
+        {[
+          { value: "" as const, label: "All" },
+          {
+            value: "active" as const,
+            label: "Active",
+            className:
+              "bg-emerald-100 text-emerald-700 hover:bg-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-400",
+          },
+          {
+            value: "invited" as const,
+            label: "Invited",
+            className:
+              "bg-amber-100 text-amber-700 hover:bg-amber-200 dark:bg-amber-900/30 dark:text-amber-400",
+          },
+        ].map((opt) => (
+          <button
+            className={
+              opt.value === status
+                ? `inline-flex items-center rounded-full px-3 py-1 font-medium text-xs transition-colors ${opt.className ?? "bg-primary text-primary-foreground hover:bg-primary/90"}`
+                : "inline-flex items-center rounded-full bg-muted px-3 py-1 font-medium text-muted-foreground text-xs transition-colors hover:bg-muted/80"
+            }
+            key={opt.value}
+            onClick={() => onStatusChange(opt.value)}
+            type="button"
+          >
+            {opt.label}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -558,13 +842,17 @@ export default function DriversClient() {
 
 function Header({
   totalDrivers,
+  filteredTotal,
   invitesCount,
   hasInviteForm,
+  isFiltered,
   onOpenForm,
 }: {
   totalDrivers: number;
+  filteredTotal: number;
   invitesCount: number;
   hasInviteForm: boolean;
+  isFiltered: boolean;
   onOpenForm: () => void;
 }) {
   return (
@@ -572,7 +860,9 @@ function Header({
       <div>
         <h1 className="font-bold text-2xl tracking-tight">Drivers</h1>
         <p className="text-muted-foreground text-sm">
-          {totalDrivers} driver{totalDrivers === 1 ? "" : "s"}
+          {isFiltered
+            ? `${filteredTotal} of ${totalDrivers} driver${totalDrivers === 1 ? "" : "s"}`
+            : `${totalDrivers} driver${totalDrivers === 1 ? "" : "s"}`}
           {invitesCount > 0 && ` (${invitesCount} invited)`}
         </p>
       </div>

@@ -1,18 +1,36 @@
 import { ORPCError } from "@orpc/server";
 import { customer, db, user } from "@pèlerin-apps/db";
-import { eq } from "drizzle-orm";
+import { eq, ilike, type SQL } from "drizzle-orm";
 import { z } from "zod";
 
 import { platformProcedure, publicProcedure } from "../index";
 import { generateSlug } from "../slug";
 
 export const customerRouter = {
-  list: platformProcedure.handler(async () => {
-    const rows = await db.query.customer.findMany({
-      orderBy: (customer, { desc }) => desc(customer.createdAt),
-    });
-    return rows;
-  }),
+  list: platformProcedure
+    .input(
+      z
+        .object({
+          search: z.string().max(200).optional(),
+          sort: z.enum(["name", "recent"]).optional(),
+        })
+        .optional()
+    )
+    .handler(async ({ input }) => {
+      const where = input?.search
+        ? (ilike(customer.name, `%${input.search}%`) as SQL<unknown>)
+        : undefined;
+
+      const rows = await db.query.customer.findMany({
+        where: () => where,
+        orderBy: (customer, { asc: ascOp, desc: descOp }) =>
+          input?.sort === "name"
+            ? ascOp(customer.name)
+            : descOp(customer.createdAt),
+      });
+
+      return rows;
+    }),
 
   register: publicProcedure
     .input(

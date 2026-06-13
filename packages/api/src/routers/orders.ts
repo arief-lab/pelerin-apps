@@ -1,18 +1,58 @@
 import { db, delivery, order } from "@pèlerin-apps/db";
-import { eq } from "drizzle-orm";
+import { and, eq, ilike, or, type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { customerProcedure, publicProcedure } from "../index";
 
 export const orderRouter = {
-  list: customerProcedure.handler(async ({ context }) => {
-    const rows = await db.query.order.findMany({
-      where: (order, { eq }) => eq(order.customerId, context.customer.id),
-      orderBy: (order, { desc }) => desc(order.createdAt),
-    });
+  list: customerProcedure
+    .input(
+      z.object({
+        status: z
+          .enum(["pending", "picked_up", "delivered", "cancelled"])
+          .optional(),
+        search: z.string().max(200).optional(),
+        page: z.number().int().min(1).default(1),
+        pageSize: z.number().int().min(1).max(100).default(10),
+      })
+    )
+    .handler(async ({ context, input }) => {
+      const conditions: SQL<unknown>[] = [
+        eq(order.customerId, context.customer.id),
+      ];
 
-    return rows;
-  }),
+      if (input.status) {
+        conditions.push(eq(order.status, input.status));
+      }
+
+      if (input.search) {
+        conditions.push(
+          or(
+            ilike(order.pickupAddress, `%${input.search}%`),
+            ilike(order.deliveryAddress, `%${input.search}%`)
+          )!
+        );
+      }
+
+      const where = and(...conditions);
+
+      const [rows, countResult] = await Promise.all([
+        db.query.order.findMany({
+          where: () => where,
+          orderBy: (order, { desc }) => desc(order.createdAt),
+          limit: input.pageSize,
+          offset: (input.page - 1) * input.pageSize,
+        }),
+        db.select({ count: sql<number>`count(*)` }).from(order).where(where),
+      ]);
+
+      return {
+        orders: rows,
+        total: Number(countResult[0]?.count ?? 0),
+        page: input.page,
+        pageSize: input.pageSize,
+      };
+    }),
 
   create: customerProcedure
     .input(
