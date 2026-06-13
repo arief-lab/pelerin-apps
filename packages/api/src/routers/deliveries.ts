@@ -219,6 +219,57 @@ export const deliveryRouter = {
       return { status: "in_transit" as const, delivery: updated };
     }),
 
+  /** Mark a delivery as delivered — transitions in_transit → delivered */
+  markDelivered: driverProcedure
+    .input(
+      z.object({
+        deliveryId: z.string().min(1, "Delivery ID is required"),
+      })
+    )
+    .handler(async ({ context, input, errors }) => {
+      const driverId = context.session.user.id;
+      const deliveryRow = await db.query.delivery.findFirst({
+        where: and(
+          eq(delivery.id, input.deliveryId),
+          eq(delivery.driverId, driverId)
+        ),
+        with: { order: true },
+      });
+
+      if (!deliveryRow) {
+        throw errors.NOT_FOUND({
+          message: "Delivery not found",
+        });
+      }
+
+      if (deliveryRow.status !== "in_transit") {
+        throw errors.BAD_REQUEST({
+          message: `Cannot mark delivery as delivered in status '${deliveryRow.status}'. Expected 'in_transit'.`,
+        });
+      }
+
+      const now = new Date();
+
+      await db
+        .update(delivery)
+        .set({
+          status: "delivered",
+          deliveredAt: now,
+        })
+        .where(eq(delivery.id, input.deliveryId));
+
+      const updated = await db.query.delivery.findFirst({
+        where: eq(delivery.id, input.deliveryId),
+        with: { order: true },
+      });
+
+      return {
+        status: "delivered" as const,
+        deliveredAt: now,
+        delivery: updated,
+      };
+    }),
+
   getDriverPosition: customerProcedure
     .input(
       z.object({

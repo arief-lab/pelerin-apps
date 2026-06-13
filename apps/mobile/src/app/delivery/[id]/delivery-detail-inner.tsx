@@ -6,8 +6,9 @@ import { ErrorDisplay } from "@pèlerin-apps/ui/components/error-display";
 import { Skeleton } from "@pèlerin-apps/ui/components/skeleton";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { parseError } from "evlog";
-import { ArrowRight, MapPin, Package } from "lucide-react";
+import { ArrowRight, CheckCircle2, MapPin, Package } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { toast } from "sonner";
 import DeliveryMiniMap from "@/components/delivery-mini-map";
 import DeliveryNote from "@/components/delivery-note";
@@ -56,6 +57,21 @@ export default function DeliveryDetailInner({
       },
     })
   );
+
+  const deliverMutation = useMutation(
+    orpc.deliveries.markDelivered.mutationOptions({
+      onSuccess: () => {
+        delivery.refetch();
+        toast.success("Delivery completed!");
+      },
+      onError: (error) => {
+        const parsed = parseError(error);
+        toast.error(parsed.message || "Failed to mark as delivered.");
+      },
+    })
+  );
+
+  const [showConfirmDeliver, setShowConfirmDeliver] = useState(false);
 
   const { data: session, isPending: sessionLoading } = authClient.useSession();
 
@@ -111,7 +127,10 @@ export default function DeliveryDetailInner({
   }
 
   const d = delivery.data;
-  const isActionLoading = acceptMutation.isPending || pickupMutation.isPending;
+  const isActionLoading =
+    acceptMutation.isPending ||
+    pickupMutation.isPending ||
+    deliverMutation.isPending;
 
   return (
     <div className="space-y-6 p-4 pt-6">
@@ -227,9 +246,52 @@ export default function DeliveryDetailInner({
         )}
 
         {d.status === "in_transit" && (
-          <div className="rounded-xl border bg-amber-50 p-4 text-center text-amber-800 text-sm">
-            Delivery in progress. Complete the delivery when ready.
-          </div>
+          <>
+            <div className="rounded-xl border bg-amber-50 p-4 text-center text-amber-800 text-sm">
+              Delivery in progress. Complete the delivery when ready.
+            </div>
+
+            {showConfirmDeliver ? (
+              <div className="space-y-3 rounded-xl border bg-card p-4">
+                <p className="text-center font-medium text-sm">
+                  Confirm delivery is complete?
+                </p>
+                <div className="flex gap-3">
+                  <Button
+                    className="flex-1"
+                    disabled={deliverMutation.isPending}
+                    onClick={() => deliverMutation.mutate({ deliveryId })}
+                    variant="default"
+                  >
+                    {deliverMutation.isPending ? (
+                      <>
+                        <div className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                        Completing…
+                      </>
+                    ) : (
+                      "Yes, Complete"
+                    )}
+                  </Button>
+                  <Button
+                    className="flex-1"
+                    disabled={deliverMutation.isPending}
+                    onClick={() => setShowConfirmDeliver(false)}
+                    variant="outline"
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <Button
+                className="h-12 w-full text-base"
+                onClick={() => setShowConfirmDeliver(true)}
+              >
+                <CheckCircle2 className="mr-2 h-5 w-5" />
+                Mark Delivered
+              </Button>
+            )}
+          </>
         )}
 
         {d.status === "delivered" && (
