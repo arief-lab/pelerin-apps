@@ -31,26 +31,19 @@ mock.module("@pèlerin-apps/auth", () => ({
   },
 }));
 
-mock.module("@pèlerin-apps/db", () => {
-  const dbQuery = {
-    user: {
-      findFirst: mock(() => Promise.resolve(null)),
-    },
-    customer: {
-      findFirst: mock(() => Promise.resolve(null)),
-    },
-  };
+// NOTE: drizzle-orm is intentionally NOT mocked here.
+// Its functions (eq, etc.) are pure — they create SQL expression objects.
+// Since the mocked db.query methods return pre-resolved values without
+// executing the where clause, the expressions are created but never
+// serialized to SQL.  Using the real package avoids Bun v1.3.14's
+// mock.module re-export resolution bug.
 
-  return {
-    db: { query: dbQuery },
-    customer: {},
-    user: {},
-  };
-});
+// ---------------------------------------------------------------------------
+// Shared DB mock — sets up mock.module("@pèlerin-apps/db", ...) globally
+// so the mock is consistent across all test files.
+// ---------------------------------------------------------------------------
 
-mock.module("drizzle-orm", () => ({
-  eq: mock((a: unknown, b: unknown) => ({ field: a, value: b })),
-}));
+import { db } from "./db-mock";
 
 // ---------------------------------------------------------------------------
 // Dynamically import createContext AFTER mocks are set up
@@ -58,7 +51,6 @@ mock.module("drizzle-orm", () => ({
 
 const { createContext } = await import("../context");
 const { auth } = await import("@pèlerin-apps/auth");
-const { db } = await import("@pèlerin-apps/db");
 
 beforeEach(() => {
   (auth.api.getSession as ReturnType<typeof mock>).mockReset();

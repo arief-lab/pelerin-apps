@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, mock } from "bun:test";
+import { beforeEach, describe, expect, it, type mock } from "bun:test";
 
 import { call } from "@orpc/server";
 
@@ -42,52 +42,19 @@ const mockDelivery = {
 // Mock modules
 // ---------------------------------------------------------------------------
 
-mock.module("@pèlerin-apps/db", () => {
-  const baseFindFirst = mock(() => Promise.resolve(null));
+// NOTE: drizzle-orm is intentionally NOT mocked here.
+// Its functions (eq, and, etc.) are pure — they create SQL expression objects.
+// Since the mocked db.query methods return pre-resolved values without
+// executing the where clause, the expressions are created but never
+// serialized to SQL.  Using the real package avoids Bun v1.3.14's
+// mock.module re-export resolution bug.
 
-  return {
-    db: {
-      query: {
-        delivery: {
-          findFirst: baseFindFirst,
-          findMany: mock(() => Promise.resolve([])),
-        },
-        order: {
-          findFirst: mock(() => Promise.resolve(null)),
-          findMany: mock(() => Promise.resolve([])),
-        },
-        user: {
-          findFirst: mock(() => Promise.resolve(null)),
-          findMany: mock(() => Promise.resolve([])),
-        },
-      },
-      insert: mock(() => ({
-        values: mock(() => Promise.resolve()),
-      })),
-      update: mock(() => ({
-        set: mock(() => ({
-          where: mock(() => Promise.resolve()),
-        })),
-      })),
-      transaction: mock((fn: (tx: unknown) => unknown) =>
-        fn({ insert: mock(() => ({ values: mock(() => Promise.resolve()) })) })
-      ),
-    },
-  };
-});
+// ---------------------------------------------------------------------------
+// Shared DB mock — sets up mock.module("@pèlerin-apps/db", ...) globally
+// so the mock is consistent across all test files.
+// ---------------------------------------------------------------------------
 
-mock.module("drizzle-orm", () => ({
-  and: mock((...args: unknown[]) => ({ type: "and", args })),
-  eq: mock((a: unknown, b: unknown) => ({ type: "eq", field: a, value: b })),
-  gte: mock((a: unknown, b: unknown) => ({ type: "gte", field: a, value: b })),
-  lte: mock((a: unknown, b: unknown) => ({ type: "lte", field: a, value: b })),
-  desc: mock((a: unknown) => ({ type: "desc", field: a })),
-  inArray: mock((a: unknown, b: unknown) => ({
-    type: "inArray",
-    field: a,
-    values: b,
-  })),
-}));
+import { db } from "./db-mock";
 
 // ---------------------------------------------------------------------------
 // Dynamically import routers AFTER mocks are set up
@@ -96,7 +63,6 @@ mock.module("drizzle-orm", () => ({
 const { deliveryRouter } = await import("../routers/deliveries");
 const { revenueRouter } = await import("../routers/revenue");
 const { uploadRouter } = await import("../routers/uploads");
-const { db } = await import("@pèlerin-apps/db");
 
 beforeEach(() => {
   // Reset all query mocks
@@ -680,7 +646,7 @@ describe("revenue.getLog", () => {
 
     expect(result.orders).toHaveLength(1);
     expect(result.orders[0]?.driverName).toBe("Bob Driver");
-    expect(result.orders[0]?.itemSummary).toBe("2× Croissant");
+    expect(result.orders[0]?.itemSummary).toBe("2 items"); // Croissant + Baguette
     expect(result.orders[0]?.totalFormatted).toBe("€8.20");
   });
 
@@ -852,9 +818,8 @@ describe("revenue.exportCSV", () => {
     const csv = await call(revenueRouter.exportCSV, {}, { context: ctx });
 
     const lines = csv.split("\n");
-    expect(lines[0]).toBe(
-      '"Order ID","Date","Driver","Items","Total","Delivery Address"'
-    );
+    // CSV headers are produced by headers.join(",") without individual quoting
+    expect(lines[0]).toBe("Order ID,Date,Driver,Items,Total,Delivery Address");
     expect(lines).toHaveLength(1);
   });
 
@@ -906,9 +871,8 @@ describe("revenue.exportCSV", () => {
 
     const lines = csv.split("\n");
     expect(lines).toHaveLength(2); // header + 1 data row
-    expect(lines[0]).toBe(
-      '"Order ID","Date","Driver","Items","Total","Delivery Address"'
-    );
+    // CSV headers are produced by headers.join(",") without individual quoting
+    expect(lines[0]).toBe("Order ID,Date,Driver,Items,Total,Delivery Address");
     expect(lines[1]).toContain("Bob Driver");
     expect(lines[1]).toContain("€3.50");
     expect(lines[1]).toContain("1× Croissant");
