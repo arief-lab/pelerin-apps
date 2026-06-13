@@ -37,17 +37,9 @@ export default function DeliveryDetailInner({
 
   const acceptMutation = useMutation(
     orpc.deliveries.accept.mutationOptions({
-      onSuccess: (result) => {
-        if (result?.status === "accepted") {
-          delivery.refetch();
-          toast.success("Delivery accepted!");
-        } else if (result?.status === "not_found") {
-          toast.error("Delivery not found.");
-        } else if (result?.status === "invalid_state") {
-          toast.error(result.message ?? "Cannot accept in current state.");
-        } else {
-          toast.error("Failed to accept delivery.");
-        }
+      onSuccess: () => {
+        delivery.refetch();
+        toast.success("Delivery accepted!");
       },
       onError: (error) => {
         toast.error(error.message || "Failed to accept delivery.");
@@ -57,17 +49,9 @@ export default function DeliveryDetailInner({
 
   const pickupMutation = useMutation(
     orpc.deliveries.markPickedUp.mutationOptions({
-      onSuccess: (result) => {
-        if (result?.status === "in_transit") {
-          delivery.refetch();
-          toast.success("Marked as picked up! Head to delivery.");
-        } else if (result?.status === "not_found") {
-          toast.error("Delivery not found.");
-        } else if (result?.status === "invalid_state") {
-          toast.error(result.message ?? "Cannot pick up in current state.");
-        } else {
-          toast.error("Failed to mark as picked up.");
-        }
+      onSuccess: () => {
+        delivery.refetch();
+        toast.success("Marked as picked up! Head to delivery.");
       },
       onError: (error) => {
         toast.error(error.message || "Failed to mark as picked up.");

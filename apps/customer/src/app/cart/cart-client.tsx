@@ -68,17 +68,9 @@ export default function CartClient(_props: CartClientProps) {
         })),
       });
 
-      if (result.status === "placed") {
-        clearCart();
-        setConfirmationOrderId(result.orderId);
-        toast.success("Order placed successfully!");
-      } else if (result.status === "item_unavailable") {
-        toast.error(`"${result.itemName}" is no longer available.`);
-      } else if (result.status === "invalid_items") {
-        toast.error("Some items are no longer available. Please refresh.");
-      } else {
-        toast.error("Could not place order. Please try again.");
-      }
+      clearCart();
+      setConfirmationOrderId(result.orderId);
+      toast.success("Order placed successfully!");
     } catch {
       // error reflected by mutation state
     }

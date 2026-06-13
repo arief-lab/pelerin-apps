@@ -115,21 +115,17 @@ export default function ProofPhotoUpload({
       setUploadState("saving");
 
       // Save the URL to the delivery record via oRPC
-      const saveResult = await saveMutation.mutateAsync({
+      await saveMutation.mutateAsync({
         deliveryId,
         photoUrl: fileUrl,
       });
 
-      if (saveResult.status === "saved") {
-        setUploadState("success");
-        toast.success("Proof photo uploaded successfully.");
-        // Invalidate queries to refresh the order/delivery detail
-        queryClient.invalidateQueries({
-          queryKey: orpc.orders.getById.key({ input: { id: orderId } }),
-        });
-      } else {
-        throw new Error(saveResult.message ?? "Failed to save photo URL.");
-      }
+      setUploadState("success");
+      toast.success("Proof photo uploaded successfully.");
+      // Invalidate queries to refresh the order/delivery detail
+      queryClient.invalidateQueries({
+        queryKey: orpc.orders.getById.key({ input: { id: orderId } }),
+      });
     } catch (error) {
       setUploadState("error");
       setErrorMessage(
