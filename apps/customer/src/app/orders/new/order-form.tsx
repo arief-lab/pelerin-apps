@@ -20,12 +20,6 @@ interface LineItem {
   quantity: number;
 }
 
-interface OrderFormValues {
-  deliveryAddress: string;
-  notes: string;
-  pickupAddress: string;
-}
-
 function renderInventoryContent(
   inventoryQuery: ReturnType<typeof useQuery>,
   inventory: Array<{ id: string; name: string; price: number }>,

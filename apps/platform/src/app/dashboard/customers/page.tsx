@@ -25,8 +25,8 @@ function SkeletonLoading() {
     <div className="space-y-4">
       <Skeleton className="h-8 w-48" />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <Skeleton className="h-32 w-full" key={`skel-${i}`} />
+        {[0, 1, 2, 3, 4, 5].map((n) => (
+          <Skeleton className="h-32 w-full" key={`skel-${n}`} />
         ))}
       </div>
     </div>

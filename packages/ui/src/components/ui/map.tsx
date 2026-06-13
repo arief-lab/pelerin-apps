@@ -958,11 +958,14 @@ function CompassButton({ onClick }: { onClick: () => void }) {
   return (
     <ControlButton label="Reset bearing to north" onClick={onClick}>
       <svg
+        aria-label="Compass"
         className="size-5 transition-transform duration-200"
         ref={compassRef}
+        role="img"
         style={{ transformStyle: "preserve-3d" }}
         viewBox="0 0 24 24"
       >
+        <title>Reset bearing to north</title>
         <path className="fill-red-500" d="M12 2L16 12H12V2Z" />
         <path className="fill-red-300" d="M12 2L8 12H12V2Z" />
         <path className="fill-muted-foreground/60" d="M12 22L16 12H12V22Z" />
