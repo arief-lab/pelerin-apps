@@ -524,6 +524,30 @@ function MapMarker({
   );
 }
 
+interface DraggableMarkerProps extends Omit<MapMarkerProps, "draggable"> {}
+
+/**
+ * A draggable MapMarker. Wraps MapMarker with `draggable={true}` and
+ * provides a clean interface without the `draggable` boolean prop.
+ *
+ * All positioning props from MapMarker are supported. The marker can be
+ * dragged by the user, firing onDragStart, onDrag, and onDragEnd callbacks.
+ *
+ * @example
+ * <DraggableMarker
+ *   latitude={37.7749}
+ *   longitude={-122.4194}
+ *   onDragEnd={(lngLat) => console.log("Dropped at", lngLat)}
+ * >
+ *   <MarkerContent>
+ *     <MyCustomPin />
+ *   </MarkerContent>
+ * </DraggableMarker>
+ */
+function DraggableMarker(props: DraggableMarkerProps) {
+  return <MapMarker draggable {...props} />;
+}
+
 interface MarkerContentProps {
   /** Custom marker content. Defaults to a blue dot if not provided */
   children?: ReactNode;
@@ -2097,6 +2121,7 @@ export type { MapArcDatum, MapArcEvent, MapRef, MapViewport };
 export {
   ControlButton,
   ControlGroup,
+  DraggableMarker,
   InteractiveArc,
   InteractiveRoute,
   Map,
